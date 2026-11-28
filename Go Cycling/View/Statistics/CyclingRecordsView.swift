@@ -20,9 +20,9 @@ struct CyclingRecordsView: View {
                         .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
                     Spacer()
                 }
-                CyclingSingleRecordView(recordValue: MetricsFormatting.formatDistance(distance: records.longestCyclingDistance, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[3], recordDate: RecordsFormatting.formatOptionalDate(date: records.longestCyclingDistanceDate), firstEntry: true)
-                CyclingSingleRecordView(recordValue: MetricsFormatting.formatTime(time: records.longestCyclingTime), recordName: RecordsFormatting.recordsStrings[4], recordDate: RecordsFormatting.formatOptionalDate(date: records.longestCyclingTimeDate), firstEntry: false)
-                CyclingSingleRecordView(recordValue: MetricsFormatting.formatSingleSpeed(speed: records.fastestAverageSpeed, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[5], recordDate: RecordsFormatting.formatOptionalDate(date: records.fastestAverageSpeedDate), firstEntry: false)
+                CyclingSingleRecordView(recordValue: MetricsFormatting.formatDistance(distance: records.rideRecords.longestDistance?.value ?? 0.0, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[3], recordDate: RecordsFormatting.formatOptionalDate(date: records.rideRecords.longestDistance?.date), firstEntry: true)
+                CyclingSingleRecordView(recordValue: MetricsFormatting.formatTime(time: records.rideRecords.longestTime?.value ?? 0.0), recordName: RecordsFormatting.recordsStrings[4], recordDate: RecordsFormatting.formatOptionalDate(date: records.rideRecords.longestTime?.date), firstEntry: false)
+                CyclingSingleRecordView(recordValue: MetricsFormatting.formatSingleSpeed(speed: records.rideRecords.fastestAverageSpeed?.value ?? 0.0, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[5], recordDate: RecordsFormatting.formatOptionalDate(date: records.rideRecords.fastestAverageSpeed?.date), firstEntry: false)
             }
             VStack {
                 HStack {
@@ -31,9 +31,9 @@ struct CyclingRecordsView: View {
                         .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
                     Spacer()
                 }
-                CyclingSingleRecordView(recordValue: MetricsFormatting.formatDistance(distance: records.totalCyclingDistance, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[0], recordDate: nil, firstEntry: true)
-                CyclingSingleRecordView(recordValue: MetricsFormatting.formatTime(time: records.totalCyclingTime), recordName: RecordsFormatting.recordsStrings[1], recordDate: nil, firstEntry: false)
-                CyclingSingleRecordView(recordValue: "\(records.totalCyclingRoutes)", recordName: RecordsFormatting.recordsStrings[2], recordDate: nil, firstEntry: false)
+                CyclingSingleRecordView(recordValue: MetricsFormatting.formatDistance(distance: records.rideRecords.totalDistance, usingMetric: preferences.usingMetric), recordName: RecordsFormatting.recordsStrings[0], recordDate: nil, firstEntry: true)
+                CyclingSingleRecordView(recordValue: MetricsFormatting.formatTime(time: records.rideRecords.totalTime), recordName: RecordsFormatting.recordsStrings[1], recordDate: nil, firstEntry: false)
+                CyclingSingleRecordView(recordValue: "\(records.rideRecords.totalRides)", recordName: RecordsFormatting.recordsStrings[2], recordDate: nil, firstEntry: false)
             }
         }
     }

@@ -11,12 +11,10 @@ struct ResetView: View {
     let persistenceController = PersistenceController.shared
     
     @EnvironmentObject var preferences: Preferences
-    @EnvironmentObject var records: CyclingRecords
     @Environment(\.managedObjectContext) private var managedObjectContext
     
     @State var showingDeleteAlert = false
     @State var showingResetToDefaultAlert = false
-    @State var showingResetStatisticsAlert = false
     
     // Access singleton TelemetryManager class object
     let telemetryManager = TelemetryManager.sharedTelemetryManager
@@ -49,19 +47,6 @@ struct ResetView: View {
                   secondaryButton: .cancel()
             )
         }
-        Button (action: {self.showResetStatisticsAlert()}) {
-            Text("Reset Stored Statistics")
-                .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
-        }
-        .alert(isPresented: $showingResetStatisticsAlert) {
-            Alert(title: Text("Are you sure that you want to reset all stored statistics?"),
-                  message: Text("This action is not reversible."),
-                  primaryButton: .destructive(Text("Reset")) {
-                    self.resetStoredStatistics()
-                  },
-                  secondaryButton: .cancel()
-            )
-        }
     }
     
     func showDeleteAlert() {
@@ -70,10 +55,6 @@ struct ResetView: View {
     
     func showResetToDefaultAlert() {
         self.showingResetToDefaultAlert = true
-    }
-    
-    func showResetStatisticsAlert() {
-        self.showingResetStatisticsAlert = true
     }
     
     func resetToDefaultSettings() {
@@ -86,23 +67,12 @@ struct ResetView: View {
     }
     
     func deleteAllBikeRides() {
+        // Records recalculate from the remaining rides on their own (unlocked awards are kept)
         persistenceController.deleteAllBikeRides()
-        // Clear records that pointed at the deleted rides (unlocked icons are kept)
-        CyclingRecords.shared.recalculate(from: BikeRide.allBikeRides())
 
         telemetryManager.sendSettingsSignal(
             section: telemetryTabSection,
             action: TelemetrySettingsAction.DeleteRoutes
-        )
-    }
-    
-    func resetStoredStatistics() {
-        // Reset to default records
-        CyclingRecords.resetStatistics()
-        
-        telemetryManager.sendSettingsSignal(
-            section: telemetryTabSection,
-            action: TelemetrySettingsAction.DeleteStats
         )
     }
 }

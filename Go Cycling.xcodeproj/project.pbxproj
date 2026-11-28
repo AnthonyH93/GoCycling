@@ -10,6 +10,9 @@
 		3DCD3758A7A842959A6F73D8 /* ActivityHeatmapDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99CAB255859B41FCB50889B4 /* ActivityHeatmapDetailView.swift */; };
 		42883D67661B4EC68F96065F /* MapTypeChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA126438CB9497BB6E22458 /* MapTypeChoice.swift */; };
 		5C7A0A772DCA4EC8A6301B40 /* ChartPeriod.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0B121F5773497F8C758E70 /* ChartPeriod.swift */; };
+		0066973F1FE9C1AEA0946455 /* AwardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8ADE63BFDEE94565A3126FA /* AwardStore.swift */; };
+		2D8CB9AEAC16D92D8E07F3ED /* Award.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BCA2149BE37787F0A8F6287 /* Award.swift */; };
+		FA3962AC86E2DE4CD16EC605 /* RecordsCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 786E8D9C021EF7AF85BE0E4F /* RecordsCalculator.swift */; };
 		12A11A879F6A246B1F94CF03 /* CategoryName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D84B1789B90C61B09B066DA /* CategoryName.swift */; };
 		6321ADF3C8D74E00A25C17BC /* UIColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A3F0CFE910947B881E97502 /* UIColorExtension.swift */; };
 		9B36B84F275F40279DF3199D /* StatisticsChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC307E08D38430BB4EC1FE9 /* StatisticsChartsViewModel.swift */; };
@@ -385,6 +388,9 @@
 		B85AFADB1AB24BF5A79391D4 /* ActivityHeatmapChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityHeatmapChart.swift; sourceTree = "<group>"; };
 		D5038958A2E4468B8CA85511 /* MetricsPillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsPillView.swift; sourceTree = "<group>"; };
 		DC0B121F5773497F8C758E70 /* ChartPeriod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPeriod.swift; sourceTree = "<group>"; };
+		F8ADE63BFDEE94565A3126FA /* AwardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwardStore.swift; sourceTree = "<group>"; };
+		1BCA2149BE37787F0A8F6287 /* Award.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Award.swift; sourceTree = "<group>"; };
+		786E8D9C021EF7AF85BE0E4F /* RecordsCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsCalculator.swift; sourceTree = "<group>"; };
 		0D84B1789B90C61B09B066DA /* CategoryName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryName.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -579,6 +585,9 @@
 				9DA60D5F287558D000072DA2 /* ReviewManager.swift */,
 				9DC845432D9CDF4A0068519E /* TelemetryManager.swift */,
 				DC0B121F5773497F8C758E70 /* ChartPeriod.swift */,
+				F8ADE63BFDEE94565A3126FA /* AwardStore.swift */,
+				1BCA2149BE37787F0A8F6287 /* Award.swift */,
+				786E8D9C021EF7AF85BE0E4F /* RecordsCalculator.swift */,
 				0D84B1789B90C61B09B066DA /* CategoryName.swift */,
 				033C6EF4DF8F4E9882BFE82D /* ChartDataPoint.swift */,
 			);
@@ -1076,6 +1085,9 @@
 				9D2F48FE265097F000094575 /* Category.swift in Sources */,
 				9D601E5626DEF6E100844CD1 /* ActivityAwardsViewModel.swift in Sources */,
 				5C7A0A772DCA4EC8A6301B40 /* ChartPeriod.swift in Sources */,
+				0066973F1FE9C1AEA0946455 /* AwardStore.swift in Sources */,
+				2D8CB9AEAC16D92D8E07F3ED /* Award.swift in Sources */,
+				FA3962AC86E2DE4CD16EC605 /* RecordsCalculator.swift in Sources */,
 				12A11A879F6A246B1F94CF03 /* CategoryName.swift in Sources */,
 				A5C14C69D04041C189DAFC06 /* ChartDataPoint.swift in Sources */,
 				9B36B84F275F40279DF3199D /* StatisticsChartsViewModel.swift in Sources */,
