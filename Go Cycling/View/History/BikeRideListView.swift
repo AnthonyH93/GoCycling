@@ -21,7 +21,7 @@ struct BikeRideListView: View {
     @State private var showingDeleteAlert = false
     @State private var shouldBeDeleted = false
     @State private var showingSheet = false
-    @State private var sheetToPresent: SheetToPresent = .filter
+    @State private var showingManageCategories = false
     @State private var updateCategories = false
     @State private var toBeDeleted: IndexSet?
     @State private var selectedName: String = Preferences.storedSelectedRoute()
@@ -43,7 +43,6 @@ struct BikeRideListView: View {
                     ToolbarItem(placement: .navigationBarLeading) {
                         if (preferences.namedRoutes && bikeRideViewModel.filterEnabledCheck()) {
                             Button {
-                                self.sheetToPresent = .filter
                                 self.showingSheet = true
 
                                 telemetryManager.sendCyclingSignal(
@@ -57,17 +56,13 @@ struct BikeRideListView: View {
                     }
                     ToolbarItem(placement: .navigationBarLeading) {
                         if (preferences.namedRoutes && bikeRideViewModel.editEnabledCheck()) {
+                            // Opens Manage Categories, which sends its own telemetry signal
                             Button {
-                                self.sheetToPresent = .edit
-                                self.showingSheet = true
-
-                                telemetryManager.sendCyclingSignal(
-                                    tab: telemetryTab,
-                                    action: TelemetryCyclingAction.EditCategory
-                                )
+                                self.showingManageCategories = true
                             } label: {
-                                Image(systemName: "pencil")
+                                Image(systemName: "folder")
                             }
+                            .accessibilityLabel("Manage Categories")
                         }
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
@@ -89,11 +84,18 @@ struct BikeRideListView: View {
                 .sheet(isPresented: $showingSheet, onDismiss: {
                     bikeRideViewModel.updateCategories()
                 }, content: {
-                    switch sheetToPresent {
-                    case .filter:
-                        BikeRideFilterSheetView(showingSheet: $showingSheet, selectedName: $selectedName, names: bikeRideViewModel.categories)
-                    case .edit:
-                        RouteRenameModalView(showEditModal: $showingSheet, names: bikeRideViewModel.categories)
+                    BikeRideFilterSheetView(showingSheet: $showingSheet, selectedName: $selectedName, names: bikeRideViewModel.categories)
+                })
+                .background(
+                    NavigationLink(destination: ManageCategoriesView(telemetrySource: telemetryTab), isActive: $showingManageCategories) {
+                        EmptyView()
+                    }
+                    .hidden()
+                )
+                .onChange(of: showingManageCategories, perform: { showing in
+                    // Categories may have been renamed, merged or removed
+                    if (!showing) {
+                        bikeRideViewModel.updateCategories()
                     }
                 })
                 .onChange(of: bikeRideViewModel.currentSortChoice, perform: { _ in
@@ -195,36 +197,7 @@ struct ListView: View {
             List {
                 ForEach(bikeRides) { bikeRide in
                     NavigationLink(destination: SingleBikeRideView(bikeRide: bikeRide, navigationTitle: MetricsFormatting.formatDateAndTime(date: bikeRide.cyclingStartTime))) {
-                        // Bike ride list cell
-                        VStack(spacing: 10) {
-                            HStack {
-                                Text(MetricsFormatting.formatDate(date: bikeRide.cyclingStartTime))
-                                    .font(.headline)
-                                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
-                                Spacer()
-                                Text(MetricsFormatting.formatStartTime(date: bikeRide.cyclingStartTime))
-                                    .font(.headline)
-                                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
-                            }
-                            HStack {
-                                Text("Distance Cycled")
-                                Spacer()
-                                Text(MetricsFormatting.formatDistance(distance: bikeRide.cyclingDistance, usingMetric: preferences.usingMetric))
-                                    .font(.headline)
-                            }
-                            HStack {
-                                Text("Cycling Time")
-                                Spacer()
-                                Text(MetricsFormatting.formatTime(time: bikeRide.cyclingTime))
-                                    .font(.headline)
-                            }
-                            HStack {
-                                Text("Average Speed")
-                                Spacer()
-                                Text(MetricsFormatting.formatAverageSpeed(speedMetresPerSecond: bikeRide.resolvedAverageSpeed, usingMetric: preferences.usingMetric))
-                                    .font(.headline)
-                            }
-                        }
+                        BikeRideRowView(bikeRide: bikeRide)
                     }
                 }
                 .onDelete(perform: preferences.deletionEnabled ?  self.showDeleteAlert : nil)
@@ -322,12 +295,43 @@ struct ListView: View {
 
 }
 
-// To decide which sheet to present
-enum SheetToPresent: String, CaseIterable, Identifiable {
-    case filter
-    case edit
+// Bike ride list cell, shared by the History list and the category detail screen
+struct BikeRideRowView: View {
+    let bikeRide: BikeRide
 
-    var id: String { self.rawValue }
+    @EnvironmentObject var preferences: Preferences
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text(MetricsFormatting.formatDate(date: bikeRide.cyclingStartTime))
+                    .font(.headline)
+                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
+                Spacer()
+                Text(MetricsFormatting.formatStartTime(date: bikeRide.cyclingStartTime))
+                    .font(.headline)
+                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
+            }
+            HStack {
+                Text("Distance Cycled")
+                Spacer()
+                Text(MetricsFormatting.formatDistance(distance: bikeRide.cyclingDistance, usingMetric: preferences.usingMetric))
+                    .font(.headline)
+            }
+            HStack {
+                Text("Cycling Time")
+                Spacer()
+                Text(MetricsFormatting.formatTime(time: bikeRide.cyclingTime))
+                    .font(.headline)
+            }
+            HStack {
+                Text("Average Speed")
+                Spacer()
+                Text(MetricsFormatting.formatAverageSpeed(speedMetresPerSecond: bikeRide.resolvedAverageSpeed, usingMetric: preferences.usingMetric))
+                    .font(.headline)
+            }
+        }
+    }
 }
 
 struct BikeRideListView_Previews: PreviewProvider {

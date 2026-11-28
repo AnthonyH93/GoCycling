@@ -11,6 +11,10 @@
 		42883D67661B4EC68F96065F /* MapTypeChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA126438CB9497BB6E22458 /* MapTypeChoice.swift */; };
 		5C7A0A772DCA4EC8A6301B40 /* ChartPeriod.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0B121F5773497F8C758E70 /* ChartPeriod.swift */; };
 		12A11A879F6A246B1F94CF03 /* CategoryName.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D84B1789B90C61B09B066DA /* CategoryName.swift */; };
+		91E57316223591BB5B2386E2 /* CategorySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DBC1AEB593772268E8F3A90 /* CategorySummary.swift */; };
+		93112C7A802A0E51C07B86AB /* ManageCategoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9D21A9338CA0AE58A897A2 /* ManageCategoriesView.swift */; };
+		B03C36B6DC9ED23F7275E72D /* CategoryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765195BDDC3112A1128107F7 /* CategoryDetailView.swift */; };
+		C8BFCA4BA0E62BFB63B144CC /* CategoriesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A686FCDCCF3CA2F86F739040 /* CategoriesViewModel.swift */; };
 		6321ADF3C8D74E00A25C17BC /* UIColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A3F0CFE910947B881E97502 /* UIColorExtension.swift */; };
 		9B36B84F275F40279DF3199D /* StatisticsChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC307E08D38430BB4EC1FE9 /* StatisticsChartsViewModel.swift */; };
 		9D1C40CE26426E740032125A /* Default Inverted@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D1C40CC26426E740032125A /* Default Inverted@2x.png */; };
@@ -25,7 +29,6 @@
 		9D2F48FB26507EC500094575 /* RouteNamingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2F48FA26507EC500094575 /* RouteNamingViewModel.swift */; };
 		9D2F48FE265097F000094575 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2F48FD265097F000094575 /* Category.swift */; };
 		9D3808EA26D3709C0058DE1E /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3808E926D3709C0058DE1E /* StatisticsView.swift */; };
-		9D55B9F726522D8D00B622E5 /* RouteRenameModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D55B9F626522D8D00B622E5 /* RouteRenameModalView.swift */; };
 		9D601E5626DEF6E100844CD1 /* ActivityAwardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5526DEF6E100844CD1 /* ActivityAwardsViewModel.swift */; };
 		9D601E5926E0732100844CD1 /* SingleChartListCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5826E0732100844CD1 /* SingleChartListCellView.swift */; };
 		9D601E5B26E085B700844CD1 /* CyclingChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5A26E085B700844CD1 /* CyclingChartsViewModel.swift */; };
@@ -223,7 +226,6 @@
 		9D2F48FA26507EC500094575 /* RouteNamingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteNamingViewModel.swift; sourceTree = "<group>"; };
 		9D2F48FD265097F000094575 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
 		9D3808E926D3709C0058DE1E /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
-		9D55B9F626522D8D00B622E5 /* RouteRenameModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteRenameModalView.swift; sourceTree = "<group>"; };
 		9D601E5526DEF6E100844CD1 /* ActivityAwardsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAwardsViewModel.swift; sourceTree = "<group>"; };
 		9D601E5826E0732100844CD1 /* SingleChartListCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleChartListCellView.swift; sourceTree = "<group>"; };
 		9D601E5A26E085B700844CD1 /* CyclingChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CyclingChartsViewModel.swift; sourceTree = "<group>"; };
@@ -386,6 +388,10 @@
 		D5038958A2E4468B8CA85511 /* MetricsPillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsPillView.swift; sourceTree = "<group>"; };
 		DC0B121F5773497F8C758E70 /* ChartPeriod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPeriod.swift; sourceTree = "<group>"; };
 		0D84B1789B90C61B09B066DA /* CategoryName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryName.swift; sourceTree = "<group>"; };
+		1DBC1AEB593772268E8F3A90 /* CategorySummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySummary.swift; sourceTree = "<group>"; };
+		0D9D21A9338CA0AE58A897A2 /* ManageCategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageCategoriesView.swift; sourceTree = "<group>"; };
+		765195BDDC3112A1128107F7 /* CategoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDetailView.swift; sourceTree = "<group>"; };
+		A686FCDCCF3CA2F86F739040 /* CategoriesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -484,7 +490,6 @@
 				D5038958A2E4468B8CA85511 /* MetricsPillView.swift */,
 				9DEAD6BD262FBFF900392D88 /* MapSystemImageButton.swift */,
 				9D2F48F62650751200094575 /* RouteNameModalView.swift */,
-				9D55B9F626522D8D00B622E5 /* RouteRenameModalView.swift */,
 			);
 			path = Cycle;
 			sourceTree = "<group>";
@@ -580,6 +585,7 @@
 				9DC845432D9CDF4A0068519E /* TelemetryManager.swift */,
 				DC0B121F5773497F8C758E70 /* ChartPeriod.swift */,
 				0D84B1789B90C61B09B066DA /* CategoryName.swift */,
+				1DBC1AEB593772268E8F3A90 /* CategorySummary.swift */,
 				033C6EF4DF8F4E9882BFE82D /* ChartDataPoint.swift */,
 			);
 			path = Model;
@@ -747,6 +753,23 @@
 			path = "Go CyclingUITests";
 			sourceTree = "<group>";
 		};
+		C64BA68F9BC1B2C13CB9D132 /* Categories */ = {
+			isa = PBXGroup;
+			children = (
+				0D9D21A9338CA0AE58A897A2 /* ManageCategoriesView.swift */,
+				765195BDDC3112A1128107F7 /* CategoryDetailView.swift */,
+			);
+			path = Categories;
+			sourceTree = "<group>";
+		};
+		CBB8F34F2F89C0ED358F4C40 /* Categories */ = {
+			isa = PBXGroup;
+			children = (
+				A686FCDCCF3CA2F86F739040 /* CategoriesViewModel.swift */,
+			);
+			path = Categories;
+			sourceTree = "<group>";
+		};
 		9DAB836525FED02A00F5C42E /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -754,6 +777,7 @@
 				9D3808E826D370710058DE1E /* Statistics */,
 				9D6E533D2627AE57008FD7C1 /* History */,
 				9D6E53392623CD36008FD7C1 /* Cycle */,
+				C64BA68F9BC1B2C13CB9D132 /* Categories */,
 				9DAB835D25FECCB000F5C42E /* MainView.swift */,
 			);
 			path = View;
@@ -765,6 +789,7 @@
 				9D601E5726DEFAC000844CD1 /* History */,
 				9D601E5426DEF6C300844CD1 /* Statistics */,
 				9D6E53412627AE9B008FD7C1 /* Cycle */,
+				CBB8F34F2F89C0ED358F4C40 /* Categories */,
 			);
 			path = "View Model";
 			sourceTree = "<group>";
@@ -1047,7 +1072,6 @@
 				9DEAD6BE262FBFF900392D88 /* MapSystemImageButton.swift in Sources */,
 				9D1ED54D2643CF5A005A97ED /* UIAppearViewController.swift in Sources */,
 				9D816A0F263FBD0600DED7F8 /* CyclingStatus.swift in Sources */,
-				9D55B9F726522D8D00B622E5 /* RouteRenameModalView.swift in Sources */,
 				9D6E5357262BB299008FD7C1 /* ColourView.swift in Sources */,
 				9D8169DC263F815600DED7F8 /* ChangeAppIconView.swift in Sources */,
 				9D2F48F72650751200094575 /* RouteNameModalView.swift in Sources */,
@@ -1077,6 +1101,10 @@
 				9D601E5626DEF6E100844CD1 /* ActivityAwardsViewModel.swift in Sources */,
 				5C7A0A772DCA4EC8A6301B40 /* ChartPeriod.swift in Sources */,
 				12A11A879F6A246B1F94CF03 /* CategoryName.swift in Sources */,
+				91E57316223591BB5B2386E2 /* CategorySummary.swift in Sources */,
+				93112C7A802A0E51C07B86AB /* ManageCategoriesView.swift in Sources */,
+				B03C36B6DC9ED23F7275E72D /* CategoryDetailView.swift in Sources */,
+				C8BFCA4BA0E62BFB63B144CC /* CategoriesViewModel.swift in Sources */,
 				A5C14C69D04041C189DAFC06 /* ChartDataPoint.swift in Sources */,
 				9B36B84F275F40279DF3199D /* StatisticsChartsViewModel.swift in Sources */,
 				D44C55EB22EA4B9FAA4BF821 /* CyclingBarChart.swift in Sources */,
