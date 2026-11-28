@@ -115,7 +115,7 @@ struct PersistenceController {
             newBikeRide.cyclingTrackElevations = trackElevations
             newBikeRide.cyclingAverageSpeed = NSNumber(value: MetricsFormatting.calculateAverageSpeed(speeds: speedsValidated, distance: distance, time: time))
             // Default category
-            newBikeRide.cyclingRouteName = "Uncategorized"
+            newBikeRide.cyclingRouteName = CategoryName.uncategorized
 
             do {
                 try context.save()
@@ -130,30 +130,19 @@ struct PersistenceController {
         }
     }
     
-    // Function to update the route name of a saved bike ride
-    func updateBikeRideRouteName(existingBikeRide: BikeRide, latitudes: [CLLocationDegrees], longitudes: [CLLocationDegrees], speeds: [CLLocationSpeed], distance: Double, elevations: [CLLocationDistance], startTime: Date, time: Double, routeName: String) {
+    // Moves a single ride to a category (or to Uncategorized)
+    func updateRouteName(_ bikeRide: BikeRide, to routeName: String) {
         let context = container.viewContext
-        
         context.performAndWait {
-            existingBikeRide.cyclingLatitudes = latitudes
-            existingBikeRide.cyclingLongitudes = longitudes
-            existingBikeRide.cyclingSpeeds = speeds
-            existingBikeRide.cyclingDistance = distance
-            existingBikeRide.cyclingElevations = elevations
-            existingBikeRide.cyclingStartTime = startTime
-            existingBikeRide.cyclingTime = time
-            existingBikeRide.cyclingAverageSpeed = NSNumber(value: MetricsFormatting.calculateAverageSpeed(speeds: speeds, distance: distance, time: time))
-            existingBikeRide.cyclingRouteName = routeName
-            
+            bikeRide.cyclingRouteName = routeName
             do {
                 try context.save()
-                print("Bike ride updated")
             } catch {
                 print(error.localizedDescription)
             }
         }
     }
-    
+
     // One-time backfill of cyclingAverageSpeed for rides saved before that attribute existed.
     // Runs off the main thread in small batches, saving/resetting the context between each one
     // so it never holds thousands of changes in memory or in a single CloudKit sync push.
@@ -218,58 +207,34 @@ struct PersistenceController {
         }
     }
     
-    func updateBikeRideCategories(oldCategoriesToUpdate: [String], newCategoryNames: [String]) {
-        let context = container.viewContext
-        if (newCategoryNames.count > 0 && (newCategoryNames.count == oldCategoriesToUpdate.count)) {
-            for (index, name) in newCategoryNames.enumerated() {
-                let fetchRequest: NSFetchRequest<BikeRide> = BikeRide.fetchRequest()
-                fetchRequest.predicate = NSPredicate(format: "cyclingRouteName == %@", oldCategoriesToUpdate[index])
-                do {
-                    let results = try context.fetch(fetchRequest)
-                    for ride in results {
-                        updateBikeRideRouteName(
-                            existingBikeRide: ride,
-                            latitudes: ride.cyclingLatitudes,
-                            longitudes: ride.cyclingLongitudes,
-                            speeds: ride.cyclingSpeeds,
-                            distance: ride.cyclingDistance,
-                            elevations: ride.cyclingElevations,
-                            startTime: ride.cyclingStartTime,
-                            time: ride.cyclingTime,
-                            routeName: name)
-                    }
-                } catch {
-                    print(error.localizedDescription)
-                }
-            }
-        }
-    }
-    
-    // Function to rename all routes of a given category to Uncategorized
-    func removeCategory(categoryName: String) {
+    // Renames categories, keyed by old name. All rides are fetched before any are changed, so chained renames
+    // (A → B and B → C at once) and merges into an existing name each move only the rides that started in that category
+    func renameCategories(_ renames: [String: String]) {
+        let renames = renames.filter { $0.key != $0.value }
+        guard !renames.isEmpty else { return }
         let context = container.viewContext
         let fetchRequest: NSFetchRequest<BikeRide> = BikeRide.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "cyclingRouteName == %@", categoryName)
-        do {
-            let results = try context.fetch(fetchRequest)
-            for ride in results {
-                updateBikeRideRouteName(
-                    existingBikeRide: ride,
-                    latitudes: ride.cyclingLatitudes,
-                    longitudes: ride.cyclingLongitudes,
-                    speeds: ride.cyclingSpeeds,
-                    distance: ride.cyclingDistance,
-                    elevations: ride.cyclingElevations,
-                    startTime: ride.cyclingStartTime,
-                    time: ride.cyclingTime,
-                    routeName: "Uncategorized")
+        fetchRequest.predicate = NSPredicate(format: "cyclingRouteName IN %@", Array(renames.keys))
+        context.performAndWait {
+            do {
+                let results = try context.fetch(fetchRequest)
+                for ride in results {
+                    if let newName = renames[ride.cyclingRouteName] {
+                        ride.cyclingRouteName = newName
+                    }
+                }
+                try context.save()
+            } catch {
+                print(error.localizedDescription)
             }
-            try context.save()
-        } catch {
-            print(error.localizedDescription)
         }
     }
-    
+
+    // Function to rename all rides of a given category to Uncategorized
+    func removeCategory(categoryName: String) {
+        renameCategories([categoryName: CategoryName.uncategorized])
+    }
+
     // MARK: Records methods
     func storeRecords(totalDistance: Double, totalTime: Double, totalRoutes: Int64, unlockedIcons: [Bool], longestDistance: Double, longestTime: Double, fastestAvgSpeed: Double, longestDistanceDate: Date?, longestTimeDate: Date?, fastestAvgSpeedDate: Date?) {
         let context = container.viewContext

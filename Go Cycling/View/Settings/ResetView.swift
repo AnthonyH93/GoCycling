@@ -87,7 +87,9 @@ struct ResetView: View {
     
     func deleteAllBikeRides() {
         persistenceController.deleteAllBikeRides()
-        
+        // Clear records that pointed at the deleted rides (unlocked icons are kept)
+        CyclingRecords.shared.recalculate(from: BikeRide.allBikeRides())
+
         telemetryManager.sendSettingsSignal(
             section: telemetryTabSection,
             action: TelemetrySettingsAction.DeleteRoutes

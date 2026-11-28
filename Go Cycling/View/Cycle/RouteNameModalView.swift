@@ -53,8 +53,15 @@ struct RouteNameModalView: View {
                     
                 TextField("Category Name", text: $typedRouteName)
                     .border(Color(UIColor.separator))
-                    .padding()
+                    .padding(.horizontal)
+                    .padding(.top)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
+                if let message = newNameMessage {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundColor(newNameIsUsable ? .secondary : .red)
+                        .padding(.horizontal)
+                }
                 Spacer()
                 // Extra option for existing routes where the category can be removed
                 if (self.bikeRideToEdit != nil) {
@@ -69,7 +76,7 @@ struct RouteNameModalView: View {
                 Button (action: {self.savePressed()}) {
                     Text("Save")
                 }
-                .disabled(!((self.typedRouteName.count > 0)))
+                .disabled(!newNameIsUsable)
                 .padding()
                 Divider()
                 Button (action: {
@@ -140,12 +147,38 @@ struct RouteNameModalView: View {
             }
         }
         .onAppear {
-            if (bikeRideToEdit != nil && bikeRideToEdit?.cyclingRouteName != "Uncategorized") {
-                self.selectedNameIndex = routeNamingViewModel.routeNames.firstIndex(of: bikeRideToEdit!.cyclingRouteName)!
+            // The ride's category can be missing from the list if it was renamed on another device since loading
+            if let ride = bikeRideToEdit, ride.cyclingRouteName != CategoryName.uncategorized {
+                self.selectedNameIndex = routeNamingViewModel.routeNames.firstIndex(of: ride.cyclingRouteName) ?? 0
             }
             else {
                 self.selectedNameIndex = 0
             }
+        }
+    }
+
+    private var newNameValidation: CategoryName.ValidationResult {
+        CategoryName.validate(typedRouteName, existing: routeNamingViewModel.routeNames)
+    }
+
+    private var newNameIsUsable: Bool {
+        switch newNameValidation {
+        case .valid, .duplicate:
+            return true
+        case .empty, .reserved:
+            return false
+        }
+    }
+
+    private var newNameMessage: String? {
+        switch newNameValidation {
+        case .empty:
+            // No message before the user has typed anything
+            return typedRouteName.isEmpty ? nil : CategoryName.errorMessage(for: .empty)
+        case .duplicate(let existingName):
+            return "\"\(existingName)\" already exists. The ride will be added to it."
+        case .reserved, .valid:
+            return CategoryName.errorMessage(for: newNameValidation)
         }
     }
     
@@ -153,70 +186,45 @@ struct RouteNameModalView: View {
         var routeName = ""
         switch namedRoutesViewSelection {
         case .new:
-            routeName = typedRouteName
-            
+            switch newNameValidation {
+            case .valid:
+                routeName = CategoryName.normalized(typedRouteName)
+            case .duplicate(let existingName):
+                // Typing an existing name (with different capitalization or spacing) uses that category
+                routeName = existingName
+            case .empty, .reserved:
+                return
+            }
+
             telemetryManager.sendCyclingSignal(
                 tab: telemetryTab,
                 action: TelemetryCyclingAction.NewSave
             )
         case .existing:
+            guard routeNamingViewModel.routeNames.indices.contains(selectedNameIndex) else { return }
             routeName = self.routeNamingViewModel.routeNames[self.selectedNameIndex]
-            
+
             telemetryManager.sendCyclingSignal(
                 tab: telemetryTab,
                 action: TelemetryCyclingAction.ExistingSave
             )
         }
-        
-        // This means that we are in the Cycle tab
-        if (self.bikeRideToEdit == nil) {
-            // Get most recent bike ride
-            let ride = self.routeNamingViewModel.allBikeRides[self.routeNamingViewModel.allBikeRides.count - 1]
-            // Route name should be Uncategorized at this point
-            if (ride.cyclingRouteName == "Uncategorized") {
-                persistenceController.updateBikeRideRouteName(
-                    existingBikeRide: ride,
-                    latitudes: ride.cyclingLatitudes,
-                    longitudes: ride.cyclingLongitudes,
-                    speeds: ride.cyclingSpeeds,
-                    distance: ride.cyclingDistance,
-                    elevations: ride.cyclingElevations,
-                    startTime: ride.cyclingStartTime,
-                    time: ride.cyclingTime,
-                    routeName: routeName)
-            }
-            presentationMode.wrappedValue.dismiss()
-            self.showEditModal = false
+
+        if let ride = self.bikeRideToEdit {
+            persistenceController.updateRouteName(ride, to: routeName)
         }
-        else {
-            let ride = self.bikeRideToEdit!
-            persistenceController.updateBikeRideRouteName(
-                existingBikeRide: ride,
-                latitudes: ride.cyclingLatitudes,
-                longitudes: ride.cyclingLongitudes,
-                speeds: ride.cyclingSpeeds,
-                distance: ride.cyclingDistance,
-                elevations: ride.cyclingElevations,
-                startTime: ride.cyclingStartTime,
-                time: ride.cyclingTime,
-                routeName: routeName)
-            presentationMode.wrappedValue.dismiss()
-            self.showEditModal = false
+        // This means that we are in the Cycle tab, so categorize the ride that was just saved
+        else if let ride = self.routeNamingViewModel.allBikeRides.last, ride.cyclingRouteName == CategoryName.uncategorized {
+            persistenceController.updateRouteName(ride, to: routeName)
         }
+        presentationMode.wrappedValue.dismiss()
+        self.showEditModal = false
     }
-    
+
     func removeCategoryPressed() {
-        let ride = self.bikeRideToEdit!
-        persistenceController.updateBikeRideRouteName(
-            existingBikeRide: ride,
-            latitudes: ride.cyclingLatitudes,
-            longitudes: ride.cyclingLongitudes,
-            speeds: ride.cyclingSpeeds,
-            distance: ride.cyclingDistance,
-            elevations: ride.cyclingElevations,
-            startTime: ride.cyclingStartTime,
-            time: ride.cyclingTime,
-            routeName: "Uncategorized")
+        if let ride = self.bikeRideToEdit {
+            persistenceController.updateRouteName(ride, to: CategoryName.uncategorized)
+        }
         presentationMode.wrappedValue.dismiss()
         self.showEditModal = false
     }

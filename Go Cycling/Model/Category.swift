@@ -7,14 +7,10 @@
 
 import Foundation
 
-class Category: Identifiable {
+struct Category: Identifiable {
     var name: String
     var number: Int
-    
-    init(name: String, number: Int) {
-        self.name = name
-        self.number = number
-    }
-    
-    var id: UUID { UUID() }
+
+    // Category names are unique, so the name is a stable identity across reloads
+    var id: String { name }
 }

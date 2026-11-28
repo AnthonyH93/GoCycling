@@ -106,7 +106,7 @@ class BikeRideListViewModel: ObservableObject {
             return true
         }
         else if (self.categories.count > 1) {
-            if (self.categories[0].name == "All" && self.categories[1].name == "Uncategorized") {
+            if (self.categories[0].name == CategoryName.all && self.categories[1].name == CategoryName.uncategorized) {
                 return false
             }
             return true

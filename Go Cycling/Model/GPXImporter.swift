@@ -284,7 +284,7 @@ enum GPXImporter {
               let name = name?.trimmingCharacters(in: .whitespacesAndNewlines),
               !name.isEmpty,
               !name.hasPrefix(GPXExporter.uncategorizedTrackNamePrefix) else {
-            return "Uncategorized"
+            return CategoryName.uncategorized
         }
         return name
     }

@@ -75,7 +75,7 @@ class ActivityAwardsViewModel: ObservableObject {
                     let roundedProgress = round(progressFloat * 10000) / 100.0
                     progressStrings[index] = "\(roundedProgress)% Complete"
                 }
-                // Cummulative route awards
+                // Cumulative route awards
                 else {
                     let distance = self.initialRecords.totalCyclingDistance
                     progressFloat = CGFloat(distance/CyclingRecords.awardValues[index]) > 1.0 ? 1.0 : CGFloat(distance/Records.awardValues[index])
