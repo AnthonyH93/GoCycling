@@ -31,7 +31,7 @@ struct BikeRideListView: View {
     let telemetryTab = TelemetryTab.History
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             GeometryReader { (geometry) in
                 ListView(sortDescripter: bikeRideViewModel.getSortDescriptor(), name: bikeRideViewModel.currentName, showingDeleteAlert: $showingDeleteAlert, shouldBeDeleted: $shouldBeDeleted, updateCategories: $updateCategories, onImportFinished: { message in
                     importAlertMessage = message
@@ -86,12 +86,9 @@ struct BikeRideListView: View {
                 }, content: {
                     BikeRideFilterSheetView(showingSheet: $showingSheet, selectedName: $selectedName, names: bikeRideViewModel.categories)
                 })
-                .background(
-                    NavigationLink(destination: ManageCategoriesView(telemetrySource: telemetryTab), isActive: $showingManageCategories) {
-                        EmptyView()
-                    }
-                    .hidden()
-                )
+                .navigationDestination(isPresented: $showingManageCategories) {
+                    ManageCategoriesView(telemetrySource: telemetryTab)
+                }
                 .onChange(of: showingManageCategories, perform: { showing in
                     // Categories may have been renamed, merged or removed
                     if (!showing) {
@@ -126,7 +123,6 @@ struct BikeRideListView: View {
                         }
                 )
             }
-            .navigationViewStyle(StackNavigationViewStyle())
         }
         // Move alert outside of navigation view due to a SwiftUI bug
         .alert(isPresented: $showingDeleteAlert) {
