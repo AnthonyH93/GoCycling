@@ -110,8 +110,6 @@ enum TelemetryCyclingAction: String {
     case OpenCategoryDetail = "openedCategoryDetail"
     // Statistics actions
     case OneWeek = "clickedOn1Week"
-    case FiveWeeks = "clickedOn5Weeks"
-    case ThirtyWeeks = "clickedOn30Weeks"
     case OneMonth = "clickedOn1Month"
     case ThreeMonths = "clickedOn3Months"
     case SixMonths = "clickedOn6Months"

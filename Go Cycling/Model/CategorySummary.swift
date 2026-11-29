@@ -116,22 +116,3 @@ struct CategoryPersonalBests: Equatable {
         fastestTimeEligibleIndices(in: rides).min { rides[$0].time < rides[$1].time }
     }
 }
-
-// Average speed of the most recent rides against all rides in the category, shown on iOS 15 in place of the trend chart
-struct CategorySpeedComparison: Equatable {
-    let recentAverageSpeed: CLLocationSpeed
-    let overallAverageSpeed: CLLocationSpeed
-    let recentRideCount: Int
-
-    static let defaultRecentRideCount = 5
-
-    // Uses the mean of each ride's average speed, matching the points on the trend chart. Nil without any ride with a speed
-    init?(rides: [CategoryRide], recentRideCount: Int = CategorySpeedComparison.defaultRecentRideCount) {
-        let withSpeed = rides.filter { $0.averageSpeed > 0 }.sorted { $0.startTime > $1.startTime }
-        guard !withSpeed.isEmpty else { return nil }
-        let recent = Array(withSpeed.prefix(recentRideCount))
-        self.recentAverageSpeed = recent.reduce(0) { $0 + $1.averageSpeed } / Double(recent.count)
-        self.overallAverageSpeed = withSpeed.reduce(0) { $0 + $1.averageSpeed } / Double(withSpeed.count)
-        self.recentRideCount = recent.count
-    }
-}

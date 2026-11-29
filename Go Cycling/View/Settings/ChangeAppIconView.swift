@@ -21,48 +21,25 @@ struct ChangeAppIconView: View {
     
     var body: some View {
         if (self.iconNames.iconNames.count > 3) {
-            // The picker view within a form changed in iOS 16
-            if #available(iOS 16.0, *) {
-                Picker("App Icon", selection: $preferences.iconIndex) {
-                    ForEach (0..<self.iconNames.iconNamesOrdered.count, id: \.self) { index in
-                        if (index < 10 || records.unlockedIcons[iconNames.getCorrectIndex(index: index)]) {
-                            HStack () {
-                                Image(self.iconNames.iconNamesOrdered[index] ?? "Default")
-                                    .cornerRadius(15)
-                                Text(self.iconNames.iconNamesOrdered[index] ?? "Default").tag(index)
-                            }
-                        }
-                        else {
-                            EmptyView().tag(index)
+            Picker("App Icon", selection: $preferences.iconIndex) {
+                ForEach (0..<self.iconNames.iconNamesOrdered.count, id: \.self) { index in
+                    if (index < 10 || records.unlockedIcons[iconNames.getCorrectIndex(index: index)]) {
+                        HStack () {
+                            Image(self.iconNames.iconNamesOrdered[index] ?? "Default")
+                                .cornerRadius(15)
+                            Text(self.iconNames.iconNamesOrdered[index] ?? "Default").tag(index)
                         }
                     }
-                    .navigationBarTitle("Choose your App Icon", displayMode: .inline)
+                    else {
+                        EmptyView().tag(index)
+                    }
                 }
-                // Use the navigation link picker style (how it looked before iOS 16)
-                .pickerStyle(.navigationLink)
-                .onChange(of: preferences.iconIndex) { value in
-                    self.changeAppIcon(value: value)
-                }
+                .navigationBarTitle("Choose your App Icon", displayMode: .inline)
             }
-            else {
-                Picker("App Icon", selection: $preferences.iconIndex) {
-                    ForEach (0..<self.iconNames.iconNamesOrdered.count, id: \.self) { index in
-                        if (index < 10 || records.unlockedIcons[iconNames.getCorrectIndex(index: index)]) {
-                            HStack () {
-                                Image(self.iconNames.iconNamesOrdered[index] ?? "Default")
-                                    .cornerRadius(15)
-                                Text(self.iconNames.iconNamesOrdered[index] ?? "Default").tag(index)
-                            }
-                        }
-                        else {
-                            EmptyView().tag(index)
-                        }
-                    }
-                    .navigationBarTitle("Choose your App Icon", displayMode: .inline)
-                }
-                .onChange(of: preferences.iconIndex) { value in
-                    self.changeAppIcon(value: value)
-                }
+            // Navigation link style opens the icons on their own screen
+            .pickerStyle(.navigationLink)
+            .onChange(of: preferences.iconIndex) { value in
+                self.changeAppIcon(value: value)
             }
         }
     }

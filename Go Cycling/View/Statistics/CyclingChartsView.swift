@@ -13,19 +13,14 @@ import CoreData
 struct CyclingChartsView: View {
     var body: some View {
         Section(header: Text(RecordsFormatting.headerStrings[1]), footer: Text(RecordsFormatting.footerStrings[0])) {
-            if #available(iOS 16, *) {
-                NewChartRows()
-            } else {
-                LegacyChartRows()
-            }
+            ChartRows()
         }
     }
 }
 
-// MARK: - iOS 16+ rows
+// MARK: - Rows
 
-@available(iOS 16, *)
-private struct NewChartRows: View {
+private struct ChartRows: View {
     var body: some View {
         NavigationLink(destination: CyclingChartsDetailView()) {
             CyclingChartsMiniCard()
@@ -36,9 +31,8 @@ private struct NewChartRows: View {
     }
 }
 
-// MARK: - iOS 16+ mini cards
+// MARK: - Mini cards
 
-@available(iOS 16, *)
 private struct CyclingChartsMiniCard: View {
     @AppStorage("lastChartPeriod") private var lastChartPeriodRaw: Int = ChartPeriod.oneWeek.rawValue
     @StateObject private var loader = ChartMiniCardLoader()
@@ -106,7 +100,6 @@ private struct CyclingChartsMiniCard: View {
     }
 }
 
-@available(iOS 16, *)
 private class ChartMiniCardLoader: ObservableObject {
     @Published var totalDistance: Double = 0
     @Published var totalTime: Double = 0
@@ -141,7 +134,6 @@ private class ChartMiniCardLoader: ObservableObject {
     }
 }
 
-@available(iOS 16, *)
 private struct HeatmapMiniCard: View {
     @StateObject private var loader = HeatmapMiniCardLoader()
     @EnvironmentObject var preferences: Preferences
@@ -170,109 +162,11 @@ private struct HeatmapMiniCard: View {
     }
 }
 
-@available(iOS 16, *)
 private class HeatmapMiniCardLoader: ObservableObject {
     @Published var yearlyRideCount: Int = 0
 
     func load() {
         let vm = StatisticsChartsViewModel(period: .yearToDate)
         yearlyRideCount = vm.totalCurrentRoutes
-    }
-}
-
-// MARK: - Legacy iOS 14/15 rows (unchanged from original CyclingChartsView logic)
-
-private struct LegacyChartRows: View {
-    var invalidData: Bool
-    @FetchRequest var bikeRidesIn1Week: FetchedResults<BikeRide>
-    @FetchRequest var bikeRidesIn1WeekBefore: FetchedResults<BikeRide>
-    @FetchRequest var bikeRidesIn5Weeks: FetchedResults<BikeRide>
-    @FetchRequest var bikeRidesIn5WeeksBefore: FetchedResults<BikeRide>
-    @FetchRequest var bikeRidesIn26Weeks: FetchedResults<BikeRide>
-    @FetchRequest var bikeRidesIn26WeeksBefore: FetchedResults<BikeRide>
-
-    init() {
-        self.invalidData = false
-
-        let requests: [NSFetchRequest<BikeRide>?] = BikeRide.fetchRequestsWithDateRanges()
-        let countNils = requests.filter({ $0 == nil }).count
-        if countNils > 0 && requests.count == 6 {
-            self.invalidData = true
-            let request: NSFetchRequest<BikeRide> = BikeRide.fetchRequest()
-            request.sortDescriptors = []
-            self._bikeRidesIn1Week         = FetchRequest<BikeRide>(fetchRequest: request)
-            self._bikeRidesIn1WeekBefore   = FetchRequest<BikeRide>(fetchRequest: request)
-            self._bikeRidesIn5Weeks        = FetchRequest<BikeRide>(fetchRequest: request)
-            self._bikeRidesIn5WeeksBefore  = FetchRequest<BikeRide>(fetchRequest: request)
-            self._bikeRidesIn26Weeks       = FetchRequest<BikeRide>(fetchRequest: request)
-            self._bikeRidesIn26WeeksBefore = FetchRequest<BikeRide>(fetchRequest: request)
-        } else {
-            self._bikeRidesIn1Week         = FetchRequest<BikeRide>(fetchRequest: requests[0]!)
-            self._bikeRidesIn1WeekBefore   = FetchRequest<BikeRide>(fetchRequest: requests[1]!)
-            self._bikeRidesIn5Weeks        = FetchRequest<BikeRide>(fetchRequest: requests[2]!)
-            self._bikeRidesIn5WeeksBefore  = FetchRequest<BikeRide>(fetchRequest: requests[3]!)
-            self._bikeRidesIn26Weeks       = FetchRequest<BikeRide>(fetchRequest: requests[4]!)
-            self._bikeRidesIn26WeeksBefore = FetchRequest<BikeRide>(fetchRequest: requests[5]!)
-        }
-    }
-
-    var body: some View {
-        if !self.invalidData {
-            ForEach(0..<3) { index in
-                NavigationLink(destination: BarChartView(index: index)) {
-                    SingleChartListCellView(
-                        distances: getDistanceData(index: index),
-                        times: getTimeData(index: index),
-                        numberOfRoutes: getNumberOfRoutes(index: index),
-                        index: index
-                    )
-                }
-            }
-        } else {
-            Text("Unable to retrieve cycling data at this time.")
-        }
-    }
-
-    func getDistanceData(index: Int) -> [Double] {
-        var result: [Double] = [0.0, 0.0]
-        switch index {
-        case 0:
-            for e in bikeRidesIn1WeekBefore { result[0] += e.cyclingDistance }
-            for e in bikeRidesIn1Week       { result[1] += e.cyclingDistance }
-        case 1:
-            for e in bikeRidesIn5WeeksBefore { result[0] += e.cyclingDistance }
-            for e in bikeRidesIn5Weeks        { result[1] += e.cyclingDistance }
-        case 2:
-            for e in bikeRidesIn26WeeksBefore { result[0] += e.cyclingDistance }
-            for e in bikeRidesIn26Weeks        { result[1] += e.cyclingDistance }
-        default: break
-        }
-        return result
-    }
-
-    func getTimeData(index: Int) -> [Double] {
-        var result: [Double] = [0.0, 0.0]
-        switch index {
-        case 0:
-            for e in bikeRidesIn1WeekBefore { result[0] += e.cyclingTime }
-            for e in bikeRidesIn1Week       { result[1] += e.cyclingTime }
-        case 1:
-            for e in bikeRidesIn5WeeksBefore { result[0] += e.cyclingTime }
-            for e in bikeRidesIn5Weeks        { result[1] += e.cyclingTime }
-        case 2:
-            for e in bikeRidesIn26WeeksBefore { result[0] += e.cyclingTime }
-            for e in bikeRidesIn26Weeks        { result[1] += e.cyclingTime }
-        default: break
-        }
-        return result
-    }
-
-    func getNumberOfRoutes(index: Int) -> [Int] {
-        switch index {
-        case 0: return [bikeRidesIn1WeekBefore.count,   bikeRidesIn1Week.count]
-        case 1: return [bikeRidesIn5WeeksBefore.count,  bikeRidesIn5Weeks.count]
-        case 2: return [bikeRidesIn26WeeksBefore.count, bikeRidesIn26Weeks.count]
-        default: return [0, 0]
-        }
     }
 }

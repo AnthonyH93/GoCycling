@@ -20,8 +20,6 @@ struct ManageCategoriesView: View {
     @State private var activeAlert: ManageCategoriesAlert? = nil
     @State private var showingAlert = false
     @State private var renameText = ""
-    // Rename sheet, used on iOS 15 where alerts can't hold a text field
-    @State private var renameSheetCategory: CategorySummary? = nil
     @State private var mergeSourceCategory: CategorySummary? = nil
 
     let telemetryManager = TelemetryManager.sharedTelemetryManager
@@ -48,14 +46,6 @@ struct ManageCategoriesView: View {
             alertActions(for: alert)
         } message: { alert in
             alertMessage(for: alert)
-        }
-        .sheet(item: $renameSheetCategory) { summary in
-            RenameCategorySheet(
-                summary: summary,
-                existingNames: viewModel.names,
-                onRename: { newName in viewModel.rename(summary.name, to: newName) },
-                onMerge: { target in viewModel.merge(summary.name, into: target) }
-            )
         }
         // Attached separately so the two sheets don't conflict
         .background(
@@ -192,13 +182,8 @@ struct ManageCategoriesView: View {
     }
 
     private func startRename(_ summary: CategorySummary) {
-        if #available(iOS 16, *) {
-            renameText = summary.name
-            present(.rename(summary))
-        }
-        else {
-            renameSheetCategory = summary
-        }
+        renameText = summary.name
+        present(.rename(summary))
     }
 
     private func submitRename(of summary: CategorySummary, to text: String) {
@@ -250,105 +235,6 @@ struct CategorySummaryRow: View {
                 .foregroundColor(.secondary)
         }
         .padding(.vertical, 2)
-    }
-}
-
-// Rename form with live validation. Used on iOS 15, where alerts can't hold a text field
-private struct RenameCategorySheet: View {
-    let summary: CategorySummary
-    let existingNames: [String]
-    let onRename: (String) -> Void
-    let onMerge: (String) -> Void
-
-    @Environment(\.presentationMode) var presentationMode
-
-    @State private var text: String
-    @State private var mergeTarget: String? = nil
-
-    init(summary: CategorySummary, existingNames: [String], onRename: @escaping (String) -> Void, onMerge: @escaping (String) -> Void) {
-        self.summary = summary
-        self.existingNames = existingNames
-        self.onRename = onRename
-        self.onMerge = onMerge
-        self._text = State(initialValue: summary.name)
-    }
-
-    private var validation: CategoryName.ValidationResult {
-        CategoryName.validate(text, existing: existingNames, excluding: summary.name)
-    }
-
-    private var canSave: Bool {
-        switch validation {
-        case .valid, .duplicate:
-            return true
-        case .empty, .reserved:
-            return false
-        }
-    }
-
-    var body: some View {
-        NavigationView {
-            Form {
-                Section(footer: footer) {
-                    TextField("Category Name", text: $text, onCommit: save)
-                }
-            }
-            .navigationBarTitle("Rename Category", displayMode: .inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
-                        .disabled(!canSave)
-                }
-            }
-            .alert(isPresented: Binding(
-                get: { mergeTarget != nil },
-                set: { if !$0 { mergeTarget = nil } }
-            )) {
-                let target = mergeTarget ?? ""
-                return Alert(
-                    title: Text(CategoriesViewModel.mergeConfirmationTitle(source: summary.name, target: target)),
-                    message: Text(CategoriesViewModel.mergeConfirmationMessage(rideCount: summary.rideCount, target: target)),
-                    primaryButton: .default(Text("Merge")) {
-                        onMerge(target)
-                        presentationMode.wrappedValue.dismiss()
-                    },
-                    secondaryButton: .cancel()
-                )
-            }
-        }
-        .navigationViewStyle(StackNavigationViewStyle())
-    }
-
-    @ViewBuilder
-    private var footer: some View {
-        switch validation {
-        case .duplicate(let existingName):
-            Text("'\(existingName)' already exists. Saving merges the two categories.")
-        case .empty, .reserved:
-            if let message = CategoryName.errorMessage(for: validation) {
-                Text(message)
-                    .foregroundColor(.red)
-            }
-        case .valid:
-            EmptyView()
-        }
-    }
-
-    private func save() {
-        switch validation {
-        case .valid:
-            onRename(text)
-            presentationMode.wrappedValue.dismiss()
-        case .duplicate(let target):
-            mergeTarget = target
-        case .empty, .reserved:
-            break
-        }
     }
 }
 

@@ -28,7 +28,6 @@ fileprivate struct HeatmapWeekRow: Identifiable {
 
 // MARK: - Chart view
 
-@available(iOS 16, *)
 struct ActivityHeatmapChart: View {
     let valueData: [Date: Double]
     let metric: ChartMetric
