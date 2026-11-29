@@ -39,6 +39,6 @@ class RecordsFormatting {
     // Text to mention that only routes longer than 1 KM are counted towards best average speed
     static func getCyclingRecordsFooterText(usingMetric: Bool) -> String {
         let distanceString = usingMetric ? "1 km" : "0.62 mi"
-        return "Only rides longer than \(distanceString) are counted for the best average cycling speed record."
+        return "Tap a single ride record to see that ride. Only rides longer than \(distanceString) are counted for the best average cycling speed record."
     }
 }

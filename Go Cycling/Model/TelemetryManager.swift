@@ -114,6 +114,7 @@ enum TelemetryCyclingAction: String {
     case OneYear = "clickedOn1Year"
     case HeatmapView = "clickedOnHeatmap"
     case AwardUnlocked = "unlockedActivityAward"
+    case RecordRide = "clickedOnRecordRide"
 }
 
 enum TelemetrySettingsSection: String {
