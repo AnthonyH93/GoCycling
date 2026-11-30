@@ -119,6 +119,10 @@ final class ScreenshotTests: XCTestCase {
         showTab("History")
         XCTAssertTrue(app.staticTexts["Cycling History"].waitForExistence(timeout: 10))
         waitForRides()
+        if isPad {
+            // iPad's History is a split view: the live set shows the list with a ride open beside it
+            openFirstRide()
+        }
         capture("history")
     }
 
@@ -126,11 +130,23 @@ final class ScreenshotTests: XCTestCase {
         launch()
         showTab("History")
         waitForRides()
+        openFirstRide()
+        if isPad {
+            // The live iPad set shows the ride on its own, with the list hidden
+            let sidebarToggle = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'sidebar' OR identifier CONTAINS[c] 'sidebar'")).firstMatch
+            if sidebarToggle.waitForExistence(timeout: 5) {
+                sidebarToggle.tap()
+                waitForMapTiles()
+            }
+        }
+        capture("ride-detail")
+    }
+
+    private func openFirstRide() {
         firstRide.tap()
         // The detail view has the ride's route map; the list doesn't
         XCTAssertTrue(app.maps.firstMatch.waitForExistence(timeout: 10))
         waitForMapTiles()
-        capture("ride-detail")
     }
 
     // MARK: - Statistics
