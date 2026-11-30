@@ -32,9 +32,9 @@
     "location-always"
   ],
   "fixtures": {
-    "ride.json": {
+    "route.json": {
       "locationScenario": "City Bicycle Ride",
-      "seconds": 318
+      "seconds": 940
     }
   },
   "scenarios": [
@@ -51,7 +51,6 @@
     {"name": "category-filter", "test": "testCategoryFilter", "references": {"iphone": ["07"], "ipad": ["07"]}},
     {"name": "rename-categories", "test": "testRenameCategories", "references": {"iphone": ["07"], "ipad": ["07"]}},
     {"name": "settings-sync", "test": "testSettingsSync", "references": {"iphone": ["08"], "ipad": ["08"]}},
-    {"name": "health-access", "test": "testHealthAccess", "references": {"iphone": ["08"], "ipad": ["08"]}},
     {"name": "settings", "test": "testSettings", "references": {"iphone": ["09"], "ipad": ["09"]}}
   ]
 }
