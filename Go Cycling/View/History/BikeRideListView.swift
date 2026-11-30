@@ -53,6 +53,7 @@ struct BikeRideListView: View {
                             } label: {
                                 Image(systemName: "line.3.horizontal.decrease")
                             }
+                            .accessibilityIdentifier("Filter Categories Button")
                         }
                     }
                     ToolbarItem(placement: .navigationBarLeading) {
@@ -68,6 +69,7 @@ struct BikeRideListView: View {
                             } label: {
                                 Image(systemName: "pencil")
                             }
+                            .accessibilityIdentifier("Rename Categories Button")
                         }
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {

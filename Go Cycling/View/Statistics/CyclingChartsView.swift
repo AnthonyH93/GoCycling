@@ -30,9 +30,11 @@ private struct NewChartRows: View {
         NavigationLink(destination: CyclingChartsDetailView()) {
             CyclingChartsMiniCard()
         }
+        .accessibilityIdentifier("Cycling Charts Card")
         NavigationLink(destination: ActivityHeatmapDetailView()) {
             HeatmapMiniCard()
         }
+        .accessibilityIdentifier("Activity Heatmap Card")
     }
 }
 
