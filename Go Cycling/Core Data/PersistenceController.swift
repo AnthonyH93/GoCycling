@@ -37,8 +37,10 @@ struct PersistenceController {
         
         if inMemory {
             description.url = URL(fileURLWithPath: "/dev/null")
-            // Never sync an in-memory store (previews, screenshot runs) to the signed-in iCloud account
+            #if DEBUG
+            // Never sync the screenshot UI tests' in-memory store to the signed-in iCloud account
             description.cloudKitContainerOptions = nil
+            #endif
         }
         
         if(!Preferences.iCloudAvailable()){

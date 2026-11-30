@@ -30,11 +30,17 @@ private struct NewChartRows: View {
         NavigationLink(destination: CyclingChartsDetailView()) {
             CyclingChartsMiniCard()
         }
+        #if DEBUG
+        // For the App Store screenshot UI tests; not in release builds
         .accessibilityIdentifier("Cycling Charts Card")
+        #endif
         NavigationLink(destination: ActivityHeatmapDetailView()) {
             HeatmapMiniCard()
         }
+        #if DEBUG
+        // For the App Store screenshot UI tests; not in release builds
         .accessibilityIdentifier("Activity Heatmap Card")
+        #endif
     }
 }
 
