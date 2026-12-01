@@ -11,7 +11,12 @@ import CoreLocation
 
 struct PersistenceController {
     // A singleton for entire app to use
+    #if DEBUG
+    // App Store screenshot UI tests get a fresh in-memory store (see ScreenshotMode)
+    static let shared = PersistenceController(inMemory: ScreenshotMode.isActive)
+    #else
     static let shared = PersistenceController()
+    #endif
 
     let container: NSPersistentCloudKitContainer
 
@@ -32,6 +37,10 @@ struct PersistenceController {
         
         if inMemory {
             description.url = URL(fileURLWithPath: "/dev/null")
+            #if DEBUG
+            // Never sync the screenshot UI tests' in-memory store to the signed-in iCloud account
+            description.cloudKitContainerOptions = nil
+            #endif
         }
         
         if(!Preferences.iCloudAvailable()){

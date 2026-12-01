@@ -56,6 +56,13 @@ class TimerViewModel: ObservableObject {
     func start() {
         // Only start if it is not running
         if state != .running {
+            #if DEBUG
+            // App Store screenshot UI tests: a ride in progress shows its recorded length
+            if let duration = ScreenshotMode.rideInProgressDuration, state == .stopped {
+                previouslyAccumulatedTime = duration
+                totalAccumulatedTime = duration
+            }
+            #endif
             startDate = Date()
             timer = Timer.scheduledTimer(timeInterval: 1, target: self, selector: (#selector(update)), userInfo: nil, repeats: true)
             RunLoop.current.add(timer!, forMode:RunLoop.Mode.default)
@@ -74,6 +81,12 @@ class TimerViewModel: ObservableObject {
     }
     
     @objc private func update() {
+        #if DEBUG
+        // Hold the timer still during a screenshot ride, so the capture is the same every run
+        if ScreenshotMode.rideInProgressDuration != nil {
+            return
+        }
+        #endif
         totalAccumulatedTime = previouslyAccumulatedTime + Date().timeIntervalSince(startDate!)
     }
     
