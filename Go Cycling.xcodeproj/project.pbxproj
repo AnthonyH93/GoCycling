@@ -172,8 +172,10 @@
 		9DF9304F26DDFAC400D4EEC5 /* SingleActivityAwardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF9304E26DDFAC400D4EEC5 /* SingleActivityAwardView.swift */; };
 		9DF9305126DE03BC00D4EEC5 /* EmojiImageExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF9305026DE03BC00D4EEC5 /* EmojiImageExtension.swift */; };
 		9DF9305326DE06A600D4EEC5 /* Medal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF9305226DE06A600D4EEC5 /* Medal.swift */; };
+		A120C3C1B7DE9059098B5F79 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F731149AE6BB46B65F674D2B /* ScreenshotTests.swift */; };
 		A5C14C69D04041C189DAFC06 /* ChartDataPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033C6EF4DF8F4E9882BFE82D /* ChartDataPoint.swift */; };
 		AA0000012026051300000001 /* AutoPauseState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012026051300000002 /* AutoPauseState.swift */; };
+		AA0000012026083100000002 /* SampleDataGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012026083100000001 /* SampleDataGenerator.swift */; };
 		AA0000012026111200000001 /* GPXExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012026111200000002 /* GPXExporter.swift */; };
 		AA0000012026111200000003 /* GPXImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012026111200000004 /* GPXImporter.swift */; };
 		AA0000012026111300000001 /* ImportGPXButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000012026111300000002 /* ImportGPXButton.swift */; };
@@ -183,6 +185,7 @@
 		AA0000022026051300000001 /* PrivacySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022026051300000002 /* PrivacySettingsView.swift */; };
 		AEA9DB8B9ED54BD3B3900F2A /* RouteDetailMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F323539CC6E4DC7AA214303 /* RouteDetailMapView.swift */; };
 		B4A833C07E3242DD8DCD8E76 /* CyclingChartsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F00257C7A4240F58BD1371A /* CyclingChartsDetailView.swift */; };
+		C55A3058212154F06C5A9018 /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5B9074C80BD73A63EB9E5F /* ScreenshotMode.swift */; };
 		CD9ED7450AEC45829A892F0C /* MetricsPillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5038958A2E4468B8CA85511 /* MetricsPillView.swift */; };
 		D44C55EB22EA4B9FAA4BF821 /* CyclingBarChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81299D31DF9348D68729394E /* CyclingBarChart.swift */; };
 		DF586DF102954377A82B408D /* ActivityHeatmapChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B85AFADB1AB24BF5A79391D4 /* ActivityHeatmapChart.swift */; };
@@ -208,6 +211,7 @@
 /* Begin PBXFileReference section */
 		033C6EF4DF8F4E9882BFE82D /* ChartDataPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartDataPoint.swift; sourceTree = "<group>"; };
 		0A3F0CFE910947B881E97502 /* UIColorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColorExtension.swift; sourceTree = "<group>"; };
+		0A5B9074C80BD73A63EB9E5F /* ScreenshotMode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
 		2AA126438CB9497BB6E22458 /* MapTypeChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTypeChoice.swift; sourceTree = "<group>"; };
 		2F323539CC6E4DC7AA214303 /* RouteDetailMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteDetailMapView.swift; sourceTree = "<group>"; };
 		4EC307E08D38430BB4EC1FE9 /* StatisticsChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsChartsViewModel.swift; sourceTree = "<group>"; };
@@ -377,6 +381,7 @@
 		9DF9305026DE03BC00D4EEC5 /* EmojiImageExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiImageExtension.swift; sourceTree = "<group>"; };
 		9DF9305226DE06A600D4EEC5 /* Medal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Medal.swift; sourceTree = "<group>"; };
 		AA0000012026051300000002 /* AutoPauseState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoPauseState.swift; sourceTree = "<group>"; };
+		AA0000012026083100000001 /* SampleDataGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDataGenerator.swift; sourceTree = "<group>"; };
 		AA0000012026111200000002 /* GPXExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXExporter.swift; sourceTree = "<group>"; };
 		AA0000012026111200000004 /* GPXImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXImporter.swift; sourceTree = "<group>"; };
 		AA0000012026111300000002 /* ImportGPXButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportGPXButton.swift; sourceTree = "<group>"; };
@@ -392,6 +397,7 @@
 		0D9D21A9338CA0AE58A897A2 /* ManageCategoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageCategoriesView.swift; sourceTree = "<group>"; };
 		765195BDDC3112A1128107F7 /* CategoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDetailView.swift; sourceTree = "<group>"; };
 		A686FCDCCF3CA2F86F739040 /* CategoriesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesViewModel.swift; sourceTree = "<group>"; };
+		F731149AE6BB46B65F674D2B /* ScreenshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -587,6 +593,8 @@
 				0D84B1789B90C61B09B066DA /* CategoryName.swift */,
 				1DBC1AEB593772268E8F3A90 /* CategorySummary.swift */,
 				033C6EF4DF8F4E9882BFE82D /* ChartDataPoint.swift */,
+				AA0000012026083100000001 /* SampleDataGenerator.swift */,
+				0A5B9074C80BD73A63EB9E5F /* ScreenshotMode.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -749,6 +757,7 @@
 			children = (
 				9DAB833425FECAD400F5C42E /* GoCyclingUITests.swift */,
 				9DAB833625FECAD400F5C42E /* Info.plist */,
+				F731149AE6BB46B65F674D2B /* ScreenshotTests.swift */,
 			);
 			path = "Go CyclingUITests";
 			sourceTree = "<group>";
@@ -1106,6 +1115,7 @@
 				B03C36B6DC9ED23F7275E72D /* CategoryDetailView.swift in Sources */,
 				C8BFCA4BA0E62BFB63B144CC /* CategoriesViewModel.swift in Sources */,
 				A5C14C69D04041C189DAFC06 /* ChartDataPoint.swift in Sources */,
+				AA0000012026083100000002 /* SampleDataGenerator.swift in Sources */,
 				9B36B84F275F40279DF3199D /* StatisticsChartsViewModel.swift in Sources */,
 				D44C55EB22EA4B9FAA4BF821 /* CyclingBarChart.swift in Sources */,
 				DF586DF102954377A82B408D /* ActivityHeatmapChart.swift in Sources */,
@@ -1127,6 +1137,7 @@
 				9DF9304D26DDFA4E00D4EEC5 /* LockedIconCoverView.swift in Sources */,
 				AEA9DB8B9ED54BD3B3900F2A /* RouteDetailMapView.swift in Sources */,
 				9D75E29426C8636F00DE536D /* BikeRideFilterSheetView.swift in Sources */,
+				C55A3058212154F06C5A9018 /* ScreenshotMode.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1143,6 +1154,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9DAB833525FECAD400F5C42E /* GoCyclingUITests.swift in Sources */,
+				A120C3C1B7DE9059098B5F79 /* ScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

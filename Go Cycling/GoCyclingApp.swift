@@ -40,6 +40,11 @@ struct GoCyclingApp: App {
         let managedObjectContext = persistenceController.container.viewContext
         let bikeRidesStorage = BikeRideStorage(managedObjectContext: managedObjectContext)
         self._bikeRides = StateObject(wrappedValue: bikeRidesStorage)
+
+        #if DEBUG
+        // App Store screenshot UI tests: seed the in-memory store once it has loaded
+        ScreenshotMode.prepareLaunch()
+        #endif
     }
 
     var body: some Scene {
@@ -50,6 +55,10 @@ struct GoCyclingApp: App {
                 .environmentObject(records)
                 .environmentObject(cyclingStatus)
                 .environmentObject(preferences)
+                #if DEBUG
+                // App Store screenshot UI tests can ask for light or dark (-ScreenshotAppearance)
+                .preferredColorScheme(ScreenshotMode.colorScheme)
+                #endif
                 .onAppear(perform: {
                     
                     // For first launch with UserPreferences set

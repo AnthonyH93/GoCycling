@@ -186,7 +186,29 @@ class LocationViewModel: NSObject, ObservableObject, CLLocationManagerDelegate {
             self?.handleStalenessTick()
         }
         autoPauseState = .moving
+
+        #if DEBUG
+        replayScreenshotRideIfRequested()
+        #endif
     }
+
+    #if DEBUG
+    // App Store screenshot UI tests: feed a recorded route through the normal location pipeline,
+    // as if it had just been ridden, then hold everything still so the capture is the same every run
+    private func replayScreenshotRideIfRequested() {
+        let route = ScreenshotMode.rideInProgressLocations()
+        guard !route.isEmpty else { return }
+        // No live updates (they would jump to wherever the simulator is), no speed decay or
+        // auto-pause from the staleness timer, and nothing written to Health
+        locationManager.stopUpdatingLocation()
+        stalenessTimer?.invalidate()
+        stalenessTimer = nil
+        writeHealthData = false
+        for location in route {
+            self.locationManager(locationManager, didUpdateLocations: [location])
+        }
+    }
+    #endif
     
     private func handleStalenessTick() {
         let elapsed = Date().timeIntervalSince(lastLocationUpdateTime)
