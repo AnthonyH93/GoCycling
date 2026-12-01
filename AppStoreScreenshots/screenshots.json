@@ -1,0 +1,56 @@
+{
+  "appStoreId": "1565861313",
+  "app": {
+    "project": "../Go Cycling.xcodeproj",
+    "scheme": "Go Cycling",
+    "bundleId": "com.hopkins.GoCycling",
+    "testTarget": "Go CyclingUITests",
+    "testClass": "ScreenshotTests"
+  },
+  "placeholderFiles": {
+    "../TelemetryDeck.xcconfig": "// Placeholder for screenshot builds: no TelemetryDeck app ID, so no analytics are sent\nGoCyclingAppID =\n"
+  },
+  "devices": {
+    "iphone": {
+      "simulator": "Screenshots iPhone 6.9",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "display": "iphone-6.9"
+    },
+    "ipad": {
+      "simulator": "Screenshots iPad 13",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "display": "ipad-13"
+    }
+  },
+  "locale": {
+    "language": "en-US",
+    "locale": "en_US"
+  },
+  "grantPermissions": [
+    "location-always"
+  ],
+  "fixtures": {
+    "route.json": {
+      "locationScenario": "City Bicycle Ride",
+      "seconds": 940
+    }
+  },
+  "scenarios": [
+    {"name": "ride-in-progress", "test": "testRideInProgress", "references": {"iphone": ["01"], "ipad": ["01"]}},
+    {"name": "history", "test": "testHistory", "references": {"iphone": ["02"], "ipad": ["02"]}},
+    {"name": "ride-detail", "test": "testRideDetail", "references": {"iphone": ["03"], "ipad": ["03"]}},
+    {"name": "cycle-idle", "test": "testCycleIdle", "references": {"iphone": ["04"], "ipad": ["04"]}},
+    {"name": "ride-in-progress-dark", "test": "testRideInProgressDark", "references": {"iphone": ["04"], "ipad": ["04"]}},
+    {"name": "statistics", "test": "testStatistics", "references": {"iphone": ["05"], "ipad": ["05"]}},
+    {"name": "activity-heatmap", "test": "testActivityHeatmap", "references": {"iphone": ["05"], "ipad": ["05"]}},
+    {"name": "chart-past-7-days", "test": "testChartPastSevenDays", "references": {"iphone": ["05"], "ipad": ["05"]}},
+    {"name": "chart-year-to-date", "test": "testChartYearToDate", "references": {"iphone": ["05"], "ipad": ["05"]}},
+    {"name": "categorize-ride", "test": "testCategorizeRide", "references": {"iphone": ["06"], "ipad": ["06"]}},
+    {"name": "category-filter", "test": "testCategoryFilter", "references": {"iphone": ["07"], "ipad": ["07"]}},
+    {"name": "rename-categories", "test": "testRenameCategories", "references": {"iphone": ["07"], "ipad": ["07"]}},
+    {"name": "settings-sync", "test": "testSettingsSync", "references": {"iphone": ["08"], "ipad": ["08"]}},
+    {"name": "settings", "test": "testSettings", "references": {"iphone": ["09"], "ipad": ["09"]}}
+  ]
+}
