@@ -53,6 +53,10 @@ struct BikeRideListView: View {
                             } label: {
                                 Image(systemName: "line.3.horizontal.decrease")
                             }
+                            #if DEBUG
+                            // For the App Store screenshot UI tests; not in release builds
+                            .accessibilityIdentifier("Filter Categories Button")
+                            #endif
                         }
                     }
                     ToolbarItem(placement: .navigationBarLeading) {
@@ -68,6 +72,10 @@ struct BikeRideListView: View {
                             } label: {
                                 Image(systemName: "pencil")
                             }
+                            #if DEBUG
+                            // For the App Store screenshot UI tests; not in release builds
+                            .accessibilityIdentifier("Rename Categories Button")
+                            #endif
                         }
                     }
                     ToolbarItem(placement: .navigationBarTrailing) {
