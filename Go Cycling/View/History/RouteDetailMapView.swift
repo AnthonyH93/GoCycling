@@ -60,8 +60,24 @@ struct RouteDetailMapView: UIViewRepresentable {
         }
     }
 
-    func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView(frame: .zero)
+    // Fits the route to the map once the map has a size, and again whenever that size changes.
+    // Fitting it in makeUIView, while the map was still zero-sized, left the route zoomed in past
+    // its edges when a ride opened in iPad's split view.
+    final class RouteMapView: MKMapView {
+        var routeRect = MKMapRect.null
+        var routeEdgePadding = UIEdgeInsets.zero
+        private var fittedSize = CGSize.zero
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard !routeRect.isNull, bounds.width > 0, bounds.height > 0, bounds.size != fittedSize else { return }
+            fittedSize = bounds.size
+            setVisibleMapRect(routeRect, edgePadding: routeEdgePadding, animated: false)
+        }
+    }
+
+    func makeUIView(context: Context) -> RouteMapView {
+        let mapView = RouteMapView(frame: .zero)
         mapView.delegate = context.coordinator
         mapView.showsUserLocation = false
         mapView.showsCompass = false
@@ -70,17 +86,15 @@ struct RouteDetailMapView: UIViewRepresentable {
         mapView.mapType = mapType
         let topLeft = MKMapPoint(CLLocationCoordinate2D(latitude: center.latitude + span / 2, longitude: center.longitude - span / 2))
         let bottomRight = MKMapPoint(CLLocationCoordinate2D(latitude: center.latitude - span / 2, longitude: center.longitude + span / 2))
-        let mapRect = MKMapRect(x: min(topLeft.x, bottomRight.x),
-                                y: min(topLeft.y, bottomRight.y),
-                                width: abs(topLeft.x - bottomRight.x),
-                                height: abs(topLeft.y - bottomRight.y))
-        mapView.setVisibleMapRect(mapRect,
-                                  edgePadding: UIEdgeInsets(top: 40, left: 20, bottom: bottomInset + 20, right: 20),
-                                  animated: false)
+        mapView.routeRect = MKMapRect(x: min(topLeft.x, bottomRight.x),
+                                      y: min(topLeft.y, bottomRight.y),
+                                      width: abs(topLeft.x - bottomRight.x),
+                                      height: abs(topLeft.y - bottomRight.y))
+        mapView.routeEdgePadding = UIEdgeInsets(top: 40, left: 20, bottom: bottomInset + 20, right: 20)
         return mapView
     }
 
-    func updateUIView(_ mapView: MKMapView, context: Context) {
+    func updateUIView(_ mapView: RouteMapView, context: Context) {
         context.coordinator.routeColor = routeColor
         if mapView.mapType != mapType { mapView.mapType = mapType }
         mapView.removeOverlays(mapView.overlays)
