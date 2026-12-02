@@ -1,6 +1,4 @@
-<img src="Screenshots/README/app-icon.png" alt="Go Cycling app icon" width="128">
-
-# Go Cycling
+# <img src="Screenshots/README/app-icon.png" alt="" width="48" align="absmiddle"> Go Cycling
 
 A cycling tracker for iPhone and iPad, built with SwiftUI. No sign-in and no ads: your rides are stored on your device and, if you choose, in your own iCloud account.
 
