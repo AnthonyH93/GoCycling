@@ -7,115 +7,72 @@
 
 import Foundation
 import SwiftUI
-import CoreData
 import Combine
 
+// What the activity awards view shows for one award
+struct ActivityAwardState: Identifiable {
+    let award: Award
+    let progress: CGFloat
+    let progressString: String
+
+    var id: String { award.id }
+}
+
 class ActivityAwardsViewModel: ObservableObject {
-    
-    private var initialRecords = CyclingRecords.shared
-    
-    @Published var progressValues: [CGFloat] = [CGFloat].init(repeating: 0.0, count: 6)
-    @Published var unlockedIcons = CyclingRecords.shared.unlockedIcons
-    @Published var progressStrings: [String] = [String].init(repeating: "0% Complete", count: 6)
-    
+
+    @Published var awardStates: [ActivityAwardState] = []
+
     // Boolean to display alert for newly unlocked icon
     @Published var alertForNewIcon = false
-    
-    @Published var records: CyclingRecords? {
-        willSet {
-            // Update published values when records change
-            unlockedIcons = CyclingRecords.shared.unlockedIcons
-            for index in 0..<CyclingRecords.awardValues.count {
-                var progressFloat: CGFloat = 0.0
-                // If icon is already unlocked then set progress to 100%
-                if (unlockedIcons[index]) {
-                    progressValues[index] = 1.0
-                    progressStrings[index] = "100% Complete"
-                    // Check if user has been alerted of this unlocked icon
-                    switch index {
-                    case 0:
-                        if (!UserDefaults.standard.bool(forKey: "alertedBronze1")) {
-                            UserDefaults.standard.set(true, forKey: "alertedBronze1")
-                            alertForNewIcon = true
-                        }
-                    case 1:
-                        if (!UserDefaults.standard.bool(forKey: "alertedSilver1")) {
-                            UserDefaults.standard.set(true, forKey: "alertedSilver1")
-                            alertForNewIcon = true
-                        }
-                    case 2:
-                        if (!UserDefaults.standard.bool(forKey: "alertedGold1")) {
-                            UserDefaults.standard.set(true, forKey: "alertedGold1")
-                            alertForNewIcon = true
-                        }
-                    case 3:
-                        if (!UserDefaults.standard.bool(forKey: "alertedBronze2")) {
-                            UserDefaults.standard.set(true, forKey: "alertedBronze2")
-                            alertForNewIcon = true
-                        }
-                    case 4:
-                        if (!UserDefaults.standard.bool(forKey: "alertedSilver2")) {
-                            UserDefaults.standard.set(true, forKey: "alertedSilver2")
-                            alertForNewIcon = true
-                        }
-                    case 5:
-                        if (!UserDefaults.standard.bool(forKey: "alertedGold2")) {
-                            UserDefaults.standard.set(true, forKey: "alertedGold2")
-                            alertForNewIcon = true
-                        }
-                    default:
-                        fatalError("Index out of range")
-                    }
-                }
-                // Single route awards
-                else if (index < 3) {
-                    let distance = self.initialRecords.longestCyclingDistance
-                    progressFloat = CGFloat(distance/CyclingRecords.awardValues[index]) > 1.0 ? 1.0 : CGFloat(distance/Records.awardValues[index])
-                    progressValues[index] = progressFloat
-                    let roundedProgress = round(progressFloat * 10000) / 100.0
-                    progressStrings[index] = "\(roundedProgress)% Complete"
-                }
-                // Cumulative route awards
-                else {
-                    let distance = self.initialRecords.totalCyclingDistance
-                    progressFloat = CGFloat(distance/CyclingRecords.awardValues[index]) > 1.0 ? 1.0 : CGFloat(distance/Records.awardValues[index])
-                    progressValues[index] = progressFloat
-                    let roundedProgress = round(progressFloat * 10000) / 100.0
-                    progressStrings[index] = "\(roundedProgress)% Complete"
-                }
-            }
-        }
-    }
-    
-    // Used by the activity awards view to display the correct medal for each award
-    var medalOrder: [Medal] = [.bronze, .silver, .gold, .bronze, .silver, .gold]
-    
+
+    private let records: CyclingRecords
     private var cancellable: AnyCancellable?
-    
-    // Total cycling routes changes each time the records change
-    init(recordsPublisher: AnyPublisher<Int, Never> = CyclingRecords.shared.$totalCyclingRoutes.eraseToAnyPublisher()) {
-        cancellable = recordsPublisher.sink { records in
-            print("Updating records")
-            self.records = self.initialRecords
-        }
-        
+
+    init(records: CyclingRecords = CyclingRecords.shared) {
+        self.records = records
+
+        // Update whenever the records or unlocked awards change
+        cancellable = records.$rideRecords.combineLatest(records.$unlockedAwards)
+            .sink { [weak self] rideRecords, unlockedAwards in
+                self?.update(rideRecords: rideRecords, unlockedAwards: unlockedAwards)
+            }
+
         // Launching statistics tab is a review worthy action
         ReviewManager.incrementReviewWorthyCount()
-        
+
         // Request for review if appropriate
         ReviewManager.requestReviewIfAppropriate()
     }
-    
-    func getAwardName(index: Int, usingMetric: Bool) -> String {
-        let distanceString = MetricsFormatting.formatDistance(distance: Records.awardValues[index], usingMetric: usingMetric)
-        if (index < 3) {
-            return "Cycle at least \(distanceString) in a single ride"
-        }
-        else {
-            return "Cycle a total of at least \(distanceString)"
+
+    private func update(rideRecords: RideRecords, unlockedAwards: [String: Date]) {
+        awardStates = ActivityAwardsViewModel.states(rideRecords: rideRecords, unlockedAwards: unlockedAwards)
+
+        // Alert once for any award unlocked since the last alert
+        let newAwards = records.awardStore.unalertedAwards()
+        if (!newAwards.isEmpty) {
+            records.awardStore.markAlerted(newAwards)
+            if (newAwards.contains { $0.unlocksIcon != nil }) {
+                alertForNewIcon = true
+            }
         }
     }
-    
+
+    static func states(rideRecords: RideRecords, unlockedAwards: [String: Date]) -> [ActivityAwardState] {
+        return Awards.all.map { award in
+            // If the award is already unlocked then show 100%, even if rides have since been deleted
+            let progress = unlockedAwards[award.id] != nil ? 1.0 : CGFloat(award.progress(rideRecords))
+            return ActivityAwardState(award: award, progress: progress, progressString: progressString(progress: progress))
+        }
+    }
+
+    static func progressString(progress: CGFloat) -> String {
+        if (progress >= 1.0) {
+            return "100% Complete"
+        }
+        let roundedProgress = round(progress * 10000) / 100.0
+        return "\(roundedProgress)% Complete"
+    }
+
     func resetAlert() {
         self.alertForNewIcon = false
     }

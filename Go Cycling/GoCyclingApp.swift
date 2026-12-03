@@ -69,9 +69,9 @@ struct GoCyclingApp: App {
                         if let oldPreferences = UserPreferences.savedPreferences() {
                             preferences.initialUserPreferencesMigration(existingPreferences: oldPreferences)
                         }
-                        // Migrate existing Records
+                        // Keep the icons unlocked in the legacy Records (records themselves are calculated from the rides)
                         if let oldRecords = Records.getStoredRecords() {
-                            records.initialRecordsMigration(existingRecords: oldRecords, existingBikeRides: bikeRides.storedBikeRides)
+                            records.migrateLegacyRecords(oldRecords)
                         }
                     }
                     

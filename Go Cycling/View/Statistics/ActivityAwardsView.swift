@@ -21,8 +21,8 @@ struct ActivityAwardsView: View {
     var body: some View {
         Section (header: Text(RecordsFormatting.headerStrings[2]), footer: Text(RecordsFormatting.footerStrings[1])) {
             VStack {
-                ForEach (0..<Records.awardValues.count, id: \.self) { index in
-                    SingleActivityAwardView(progress: activityAwardsViewModel.progressValues[index], iconName: activityAwardsViewModel.getAwardName(index: index, usingMetric: preferences.usingMetric), progressString: activityAwardsViewModel.progressStrings[index], medal: activityAwardsViewModel.medalOrder[index])
+                ForEach (activityAwardsViewModel.awardStates) { state in
+                    SingleActivityAwardView(progress: state.progress, iconName: state.award.title(usingMetric: preferences.usingMetric), progressString: state.progressString, medal: state.award.medal)
                 }
             }
         }

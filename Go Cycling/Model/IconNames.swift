@@ -50,29 +50,11 @@ class IconNames: ObservableObject {
         }
     }
     
-    // To be used for the unlockable icons and getting the correct index in the ordered icon names array
-    func getCorrectIndex(index: Int) -> Int {
-        switch index {
-        // Bronze Inverted
-        case 11:
-            return 0
-        // Silver Inverted
-        case 13:
-            return 1
-        // Gold Inverted
-        case 15:
-            return 2
-        // Bronze
-        case 10:
-            return 3
-        // Silver
-        case 12:
-            return 4
-        // Gold
-        case 14:
-            return 5
-        default:
-            return 0
+    // Icons are available unless an award unlocks them and that award hasn't been unlocked yet
+    func isIconAvailable(index: Int, records: CyclingRecords) -> Bool {
+        guard let award = Awards.award(unlockingIcon: iconNamesOrdered[index]) else {
+            return true
         }
+        return records.isUnlocked(award)
     }
 }

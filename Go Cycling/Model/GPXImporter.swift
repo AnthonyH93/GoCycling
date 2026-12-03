@@ -85,8 +85,8 @@ enum GPXImporter {
 
     // MARK: Importing
 
-    // Parses each file and saves new rides on a background context. Calls completion on the main queue,
-    // after the cycling records have been updated with the imported rides
+    // Parses each file and saves new rides on a background context. Calls completion on the main queue.
+    // Records and activity awards update on their own once the saved rides reach the view context
     static func importFiles(at urls: [URL], container: NSPersistentContainer, completion: @escaping (ImportSummary) -> Void) {
         container.performBackgroundTask { context in
             var summary = ImportSummary()
@@ -132,10 +132,6 @@ enum GPXImporter {
             }
 
             DispatchQueue.main.async {
-                // Imported rides count towards totals, records and activity awards like recorded ones
-                for ride in savedRides {
-                    CyclingRecords.shared.updateCyclingRecords(speeds: ride.speeds, distance: ride.distance, startTime: ride.startTime, time: ride.movingTime)
-                }
                 completion(summary)
             }
         }
