@@ -11,6 +11,8 @@ struct ManageCategoriesView: View {
     @EnvironmentObject var preferences: Preferences
 
     @StateObject private var viewModel = CategoriesViewModel()
+    // Remembered between visits, like the charts' last period
+    @AppStorage("categorySortChoice") private var sortChoice: CategorySortChoice = .mostRides
 
     // Where the screen was opened from, for telemetry
     let telemetrySource: TelemetryTab
@@ -34,6 +36,16 @@ struct ManageCategoriesView: View {
             }
         }
         .navigationBarTitle("Manage Categories", displayMode: .inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if (viewModel.summaries.count > 1) {
+                    sortMenu
+                }
+            }
+        }
+        .onChange(of: sortChoice) { _ in
+            telemetryManager.sendCyclingSignal(tab: telemetrySource, action: TelemetryCyclingAction.SortCategories)
+        }
         .onAppear {
             viewModel.refresh()
             // onAppear also fires when returning from a category, so only count the first appearance
@@ -61,10 +73,22 @@ struct ManageCategoriesView: View {
         )
     }
 
+    var sortMenu: some View {
+        Menu {
+            Picker("Sort By", selection: $sortChoice) {
+                ForEach(CategorySortChoice.allCases) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+        } label: {
+            Label("Sort", systemImage: "arrow.up.arrow.down")
+        }
+    }
+
     var categoryList: some View {
         List {
             Section(footer: Text("Swipe a category to rename or delete it. Touch and hold to merge it into another category.")) {
-                ForEach(viewModel.summaries) { summary in
+                ForEach(sortChoice.sorted(viewModel.summaries)) { summary in
                     NavigationLink(destination: CategoryDetailView(categoryName: summary.name)) {
                         CategorySummaryRow(summary: summary, usingMetric: preferences.usingMetric)
                     }

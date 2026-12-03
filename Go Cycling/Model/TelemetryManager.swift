@@ -108,6 +108,7 @@ enum TelemetryCyclingAction: String {
     case MergeCategory = "mergedCategories"
     case DeleteCategory = "removedCategory"
     case OpenCategoryDetail = "openedCategoryDetail"
+    case SortCategories = "sortedCategories"
     // Statistics actions
     case OneWeek = "clickedOn1Week"
     case OneMonth = "clickedOn1Month"
