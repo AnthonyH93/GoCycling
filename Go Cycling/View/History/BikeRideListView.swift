@@ -208,12 +208,11 @@ struct ListView: View {
                             HStack {
                                 Text(MetricsFormatting.formatDate(date: bikeRide.cyclingStartTime))
                                     .font(.headline)
-                                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
                                 Spacer()
                                 Text(MetricsFormatting.formatStartTime(date: bikeRide.cyclingStartTime))
                                     .font(.headline)
-                                    .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
                             }
+                            .modifier(RideDateColour(colour: Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted))))
                             HStack {
                                 Text("Distance Cycled")
                                 Spacer()
@@ -326,6 +325,31 @@ struct ListView: View {
         }
     }
 
+}
+
+// A ride's date and start time in the list, drawn in the app colour. iPad's split view highlights
+// the open ride's row in that same colour, which hid them, so a highlighted row keeps the row's
+// own text colour instead (white, like the rest of its text).
+private struct RideDateColour: ViewModifier {
+    let colour: Color
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *) {
+            content.modifier(HighlightAwareColour(colour: colour))
+        } else {
+            content.foregroundColor(colour)
+        }
+    }
+
+    @available(iOS 17, *)
+    private struct HighlightAwareColour: ViewModifier {
+        let colour: Color
+        @Environment(\.backgroundProminence) private var backgroundProminence
+
+        func body(content: Content) -> some View {
+            content.foregroundColor(backgroundProminence == .increased ? nil : colour)
+        }
+    }
 }
 
 // To decide which sheet to present
