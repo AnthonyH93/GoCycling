@@ -19,7 +19,7 @@ A key part of Go Cycling is its privacy stance: there is no requirement for a si
 
 ## What's in the Code
 
-Where to find the main parts of the app:
+Go Cycling is built with SwiftUI and uses Core Location, MapKit, Core Data with CloudKit, HealthKit and Swift Charts. Here's where to find each part:
 
 | Area | Where to look |
 | --- | --- |
