@@ -26,7 +26,7 @@ struct CyclingRecordsView: View {
             }
             VStack {
                 HStack {
-                    Text("Cummulative Records")
+                    Text("Cumulative Records")
                         .font(.headline)
                         .foregroundColor(Color(UserPreferences.convertColourChoiceToUIColor(colour: preferences.colourChoiceConverted)))
                     Spacer()

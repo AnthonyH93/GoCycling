@@ -134,7 +134,7 @@ struct RideShareContent {
         coordinates = trimmedRoute ?? []
         routeHidden = trimmedRoute == nil
 
-        let hasCategory = preferences.namedRoutes && !bikeRide.cyclingRouteName.isEmpty && bikeRide.cyclingRouteName != "Uncategorized"
+        let hasCategory = preferences.namedRoutes && !bikeRide.cyclingRouteName.isEmpty && bikeRide.cyclingRouteName != CategoryName.uncategorized
         title = hasCategory ? bikeRide.cyclingRouteName : "Bike Ride"
         dateText = MetricsFormatting.formatDateAndTime(date: bikeRide.cyclingStartTime)
 

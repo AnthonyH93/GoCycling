@@ -111,7 +111,7 @@ struct SingleBikeRideView: View {
 
             if statsExpanded {
                 VStack(spacing: 0) {
-                    if preferences.namedRoutes && bikeRide.cyclingRouteName != "Uncategorized" {
+                    if preferences.namedRoutes && bikeRide.cyclingRouteName != CategoryName.uncategorized {
                         Text(bikeRide.cyclingRouteName)
                             .font(.headline)
                             .padding(.bottom, 8)

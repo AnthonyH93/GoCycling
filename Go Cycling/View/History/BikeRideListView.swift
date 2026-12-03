@@ -321,6 +321,8 @@ struct ListView: View {
         do {
             try managedObjectContext.save()
             updateCategories.toggle()
+            // Records are running totals, so recalculate them without the deleted rides
+            CyclingRecords.shared.recalculate(from: BikeRide.allBikeRides())
         } catch {
             print(error.localizedDescription)
         }

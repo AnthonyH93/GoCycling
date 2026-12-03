@@ -53,7 +53,7 @@ extension BikeRide {
 
         for ride in allBikeRides {
             if (uniqueNames.firstIndex(of: ride.cyclingRouteName) == nil) {
-                if (ride.cyclingRouteName != "Uncategorized") {
+                if (ride.cyclingRouteName != CategoryName.uncategorized) {
                     uniqueNames.append(ride.cyclingRouteName)
                 }
             }
@@ -71,7 +71,7 @@ extension BikeRide {
         
         for ride in allBikeRides {
             if (names.firstIndex(of: ride.cyclingRouteName) == nil) {
-                if (ride.cyclingRouteName != "Uncategorized") {
+                if (ride.cyclingRouteName != CategoryName.uncategorized) {
                     names.append(ride.cyclingRouteName)
                     numbers.append(1)
                 }
@@ -92,11 +92,11 @@ extension BikeRide {
         categories = categories.sorted { $0.name.lowercased() < $1.name.lowercased() }
         
         if (uncategorizedCounter > 0) {
-            categories.insert(Category(name: "Uncategorized", number: uncategorizedCounter), at: 0)
+            categories.insert(Category(name: CategoryName.uncategorized, number: uncategorizedCounter), at: 0)
         }
         
         if (allBikeRides.count > 0) {
-            categories.insert(Category(name: "All", number: allBikeRides.count), at: 0)
+            categories.insert(Category(name: CategoryName.all, number: allBikeRides.count), at: 0)
         }
         
         return categories

@@ -317,6 +317,55 @@ class CyclingRecords: ObservableObject {
         self.updateUnlockedIcons()
     }
     
+    // Recalculates every record from the given rides, e.g. after rides are deleted.
+    // Unlocked icons are never taken away, but rides can unlock new ones if the records were behind
+    public func recalculate(from bikeRides: [BikeRide]) {
+        let values = Records.getDefaultRecordsValues(bikeRides: bikeRides)
+        let doubles: [(index: Int, value: Double)] = [
+            (0, values.totalTime),
+            (3, values.longestDistance),
+            (4, values.longestTime),
+            (5, values.fastestAvgSpeed),
+            (1, values.totalDistance)
+        ]
+        let dates: [(index: Int, value: Date?)] = [
+            (6, values.fastestAvgSpeedDate),
+            (7, values.longestDistanceDate),
+            (8, values.longestTimeDate)
+        ]
+        let iCloudStatus = Preferences.iCloudAvailable()
+
+        for (index, value) in doubles {
+            UserDefaults.standard.set(value, forKey: CyclingRecords.keys[index])
+            if iCloudStatus {
+                NSUbiquitousKeyValueStore.default.set(value, forKey: CyclingRecords.keys[index])
+            }
+        }
+        // Dates are removed explicitly in both stores, otherwise syncing from iCloud would bring a deleted ride's date back
+        for (index, value) in dates {
+            if let date = value {
+                UserDefaults.standard.set(date, forKey: CyclingRecords.keys[index])
+                if iCloudStatus {
+                    NSUbiquitousKeyValueStore.default.set(date, forKey: CyclingRecords.keys[index])
+                }
+            }
+            else {
+                UserDefaults.standard.removeObject(forKey: CyclingRecords.keys[index])
+                if iCloudStatus {
+                    NSUbiquitousKeyValueStore.default.removeObject(forKey: CyclingRecords.keys[index])
+                }
+            }
+        }
+        UserDefaults.standard.set(Int(values.totalRoutes), forKey: CyclingRecords.keys[9])
+        if iCloudStatus {
+            NSUbiquitousKeyValueStore.default.set(Int(values.totalRoutes), forKey: CyclingRecords.keys[9])
+            NSUbiquitousKeyValueStore.default.synchronize()
+        }
+
+        self.writeToClassMembers()
+        self.updateUnlockedIcons()
+    }
+
     // Determines unlocked icons bool array based on class members
     public func updateUnlockedIcons() {
         var newUnlockedIcons = [Bool].init(repeating: false, count: CyclingRecords.numberOfUnlockableIcons)

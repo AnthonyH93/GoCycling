@@ -30,4 +30,32 @@ class Go_CyclingTests: XCTestCase {
         }
     }
 
+    // MARK: CategoryName
+
+    func testCategoryNameTrimsWhitespace() {
+        XCTAssertEqual(CategoryName.normalized("  Commute \n"), "Commute")
+    }
+
+    func testCategoryNameRejectsEmptyAndWhitespace() {
+        XCTAssertEqual(CategoryName.validate("", existing: []), .empty)
+        XCTAssertEqual(CategoryName.validate("   ", existing: []), .empty)
+    }
+
+    func testCategoryNameRejectsReservedNamesInAnyCase() {
+        XCTAssertEqual(CategoryName.validate("All", existing: []), .reserved)
+        XCTAssertEqual(CategoryName.validate("uncategorized", existing: []), .reserved)
+        XCTAssertEqual(CategoryName.validate(" ALL ", existing: []), .reserved)
+    }
+
+    func testCategoryNameFindsDuplicatesCaseInsensitively() {
+        let existing = ["Loop B", "River Loop"]
+        XCTAssertEqual(CategoryName.validate("loop b ", existing: existing), .duplicate("Loop B"))
+        XCTAssertEqual(CategoryName.validate("Hill Climb", existing: existing), .valid)
+    }
+
+    func testCategoryNameAllowsKeepingOrRecasingOwnName() {
+        let existing = ["Loop A", "Loop B"]
+        XCTAssertEqual(CategoryName.validate("loop a", existing: existing, excluding: "Loop A"), .valid)
+        XCTAssertEqual(CategoryName.validate("Loop B", existing: existing, excluding: "Loop A"), .duplicate("Loop B"))
+    }
 }

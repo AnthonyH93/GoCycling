@@ -107,7 +107,7 @@ enum GPXExporter {
         let timeFormatter = ISO8601DateFormatter()
         timeFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
 
-        let name = ride.cyclingRouteName.isEmpty || ride.cyclingRouteName == "Uncategorized"
+        let name = ride.cyclingRouteName.isEmpty || ride.cyclingRouteName == CategoryName.uncategorized
             ? "\(uncategorizedTrackNamePrefix)\(MetricsFormatting.formatDateAndTime(date: ride.cyclingStartTime))"
             : ride.cyclingRouteName
 

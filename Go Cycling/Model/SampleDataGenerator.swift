@@ -147,7 +147,7 @@ enum SampleDataGenerator {
         func routeName(rng: inout SeededGenerator) -> String {
             // A few uncategorized rides keep the history tab looking like real usage
             if Double.random(in: 0...1, using: &rng) < 0.1 {
-                return "Uncategorized"
+                return CategoryName.uncategorized
             }
             switch self {
             case .commute, .commuteHome: return "Commute"
