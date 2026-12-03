@@ -33,11 +33,7 @@
 		9D2F48FE265097F000094575 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2F48FD265097F000094575 /* Category.swift */; };
 		9D3808EA26D3709C0058DE1E /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3808E926D3709C0058DE1E /* StatisticsView.swift */; };
 		9D601E5626DEF6E100844CD1 /* ActivityAwardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5526DEF6E100844CD1 /* ActivityAwardsViewModel.swift */; };
-		9D601E5926E0732100844CD1 /* SingleChartListCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5826E0732100844CD1 /* SingleChartListCellView.swift */; };
-		9D601E5B26E085B700844CD1 /* CyclingChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5A26E085B700844CD1 /* CyclingChartsViewModel.swift */; };
 		9D601E5D26E0992500844CD1 /* DateDistanceExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5C26E0992500844CD1 /* DateDistanceExtension.swift */; };
-		9D601E5F26E09D4600844CD1 /* BarChartCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E5E26E09D4600844CD1 /* BarChartCellView.swift */; };
-		9D601E6126E09D9A00844CD1 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D601E6026E09D9A00844CD1 /* BarChartView.swift */; };
 		9D601E6726E6CFC900844CD1 /* Interstellar@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D601E6226E6CFC900844CD1 /* Interstellar@3x.png */; };
 		9D601E6826E6CFC900844CD1 /* Interstellar~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D601E6326E6CFC900844CD1 /* Interstellar~ipad.png */; };
 		9D601E6926E6CFC900844CD1 /* Interstellar@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D601E6426E6CFC900844CD1 /* Interstellar@2x~ipad.png */; };
@@ -234,11 +230,7 @@
 		9D2F48FD265097F000094575 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
 		9D3808E926D3709C0058DE1E /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
 		9D601E5526DEF6E100844CD1 /* ActivityAwardsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAwardsViewModel.swift; sourceTree = "<group>"; };
-		9D601E5826E0732100844CD1 /* SingleChartListCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleChartListCellView.swift; sourceTree = "<group>"; };
-		9D601E5A26E085B700844CD1 /* CyclingChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CyclingChartsViewModel.swift; sourceTree = "<group>"; };
 		9D601E5C26E0992500844CD1 /* DateDistanceExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateDistanceExtension.swift; sourceTree = "<group>"; };
-		9D601E5E26E09D4600844CD1 /* BarChartCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartCellView.swift; sourceTree = "<group>"; };
-		9D601E6026E09D9A00844CD1 /* BarChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartView.swift; sourceTree = "<group>"; };
 		9D601E6226E6CFC900844CD1 /* Interstellar@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Interstellar@3x.png"; sourceTree = "<group>"; };
 		9D601E6326E6CFC900844CD1 /* Interstellar~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Interstellar~ipad.png"; sourceTree = "<group>"; };
 		9D601E6426E6CFC900844CD1 /* Interstellar@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Interstellar@2x~ipad.png"; sourceTree = "<group>"; };
@@ -463,9 +455,6 @@
 				9DF9304A26DDE81900D4EEC5 /* ActivityAwardsView.swift */,
 				9DF9304E26DDFAC400D4EEC5 /* SingleActivityAwardView.swift */,
 				9DF9304C26DDFA4E00D4EEC5 /* LockedIconCoverView.swift */,
-				9D601E5826E0732100844CD1 /* SingleChartListCellView.swift */,
-				9D601E5E26E09D4600844CD1 /* BarChartCellView.swift */,
-				9D601E6026E09D9A00844CD1 /* BarChartView.swift */,
 				81299D31DF9348D68729394E /* CyclingBarChart.swift */,
 				B85AFADB1AB24BF5A79391D4 /* ActivityHeatmapChart.swift */,
 				5F00257C7A4240F58BD1371A /* CyclingChartsDetailView.swift */,
@@ -478,7 +467,6 @@
 			isa = PBXGroup;
 			children = (
 				9D601E5526DEF6E100844CD1 /* ActivityAwardsViewModel.swift */,
-				9D601E5A26E085B700844CD1 /* CyclingChartsViewModel.swift */,
 				4EC307E08D38430BB4EC1FE9 /* StatisticsChartsViewModel.swift */,
 			);
 			path = Statistics;
@@ -1054,7 +1042,6 @@
 			files = (
 				9D6E5392262CF1AF008FD7C1 /* UserPreferences+CoreDataProperties.swift in Sources */,
 				9D3808EA26D3709C0058DE1E /* StatisticsView.swift in Sources */,
-				9D601E5F26E09D4600844CD1 /* BarChartCellView.swift in Sources */,
 				9D76355A262009230026D948 /* MapView.swift in Sources */,
 				9D62F4DB2634F69600E28991 /* HistoryMetricView.swift in Sources */,
 				9DF9304526DCAB0600D4EEC5 /* CyclingSingleRecordView.swift in Sources */,
@@ -1063,14 +1050,12 @@
 				9D8169BC263E0C5200DED7F8 /* SortChoice.swift in Sources */,
 				9DF9304926DDE3F400D4EEC5 /* CyclingChartsView.swift in Sources */,
 				CD9ED7450AEC45829A892F0C /* MetricsPillView.swift in Sources */,
-				9D601E5926E0732100844CD1 /* SingleChartListCellView.swift in Sources */,
 				9D8169FA263FA4CE00DED7F8 /* IconNames.swift in Sources */,
 				9DEAD6C5263257A500392D88 /* BikeRide+CoreDataProperties.swift in Sources */,
 				9D6E5374262CE773008FD7C1 /* ColourChoice.swift in Sources */,
 				42883D67661B4EC68F96065F /* MapTypeChoice.swift in Sources */,
 				9D601E5D26E0992500844CD1 /* DateDistanceExtension.swift in Sources */,
 				9DD0B0742C350F3100ECFCA9 /* HealthKitViewModel.swift in Sources */,
-				9D601E5B26E085B700844CD1 /* CyclingChartsViewModel.swift in Sources */,
 				9DAB831A25FECAD300F5C42E /* CycleView.swift in Sources */,
 				9DAB837C25FEDEF100F5C42E /* TimerViewModel.swift in Sources */,
 				9DEAD6CB2632589500392D88 /* BikeRideStorage.swift in Sources */,
@@ -1106,7 +1091,6 @@
 				9DAB837525FED2F800F5C42E /* TimerButton.swift in Sources */,
 				9D6E5367262CE32F008FD7C1 /* UnitsView.swift in Sources */,
 				9DC845442D9CDF4A0068519E /* TelemetryManager.swift in Sources */,
-				9D601E6126E09D9A00844CD1 /* BarChartView.swift in Sources */,
 				9D6E532F2623CCBF008FD7C1 /* LocationViewModel.swift in Sources */,
 				9DA60D6228755AF900072DA2 /* UIApplicationExtension.swift in Sources */,
 				6321ADF3C8D74E00A25C17BC /* UIColorExtension.swift in Sources */,
@@ -1240,7 +1224,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1299,7 +1283,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -1323,7 +1307,7 @@
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Go Cycling/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1349,7 +1333,7 @@
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Go Cycling/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1368,7 +1352,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "Go CyclingTests/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1388,7 +1372,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "Go CyclingTests/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

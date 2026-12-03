@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 16, *)
 struct ActivityHeatmapDetailView: View {
     private let availablePeriods: [ChartPeriod] = [.threeMonths, .sixMonths, .yearToDate, .oneYear]
 

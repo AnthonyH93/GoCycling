@@ -250,8 +250,7 @@ enum RideShareImageRenderer {
 
     // MARK: Card rendering
 
-    // Renders a SwiftUI card to an image. Uses a hosting controller snapshot so it works on iOS 15
-    // (SwiftUI's ImageRenderer requires iOS 16)
+    // Renders a SwiftUI card to an image using a hosting controller snapshot
     static func render<Card: View>(_ card: Card, appearance: RideShareAppearance) -> UIImage {
         // Ignore safe areas, otherwise the hosting controller insets the card by the status bar height
         let controller = UIHostingController(rootView: card.frame(width: canvasSize.width, height: canvasSize.height).ignoresSafeArea())

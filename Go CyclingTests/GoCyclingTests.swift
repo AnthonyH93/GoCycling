@@ -381,16 +381,6 @@ class Go_CyclingTests: XCTestCase {
         XCTAssertNil(bests.longestDistanceIndex)
     }
 
-    func testSpeedComparisonUsesMostRecentRides() throws {
-        let rides = (0..<7).map { ride(distance: 10_000, speed: Double($0 + 1), day: Double($0)) }
-        let comparison = try XCTUnwrap(CategorySpeedComparison(rides: rides))
-        // The last five rides have speeds 3...7, all seven have 1...7
-        XCTAssertEqual(comparison.recentRideCount, 5)
-        XCTAssertEqual(comparison.recentAverageSpeed, 5, accuracy: 0.0001)
-        XCTAssertEqual(comparison.overallAverageSpeed, 4, accuracy: 0.0001)
-        XCTAssertNil(CategorySpeedComparison(rides: [ride(distance: 1_000, speed: 0)]))
-    }
-
     func testCategoryConfirmationText() {
         XCTAssertEqual(CategoriesViewModel.mergeConfirmationTitle(source: "A", target: "B"), "Merge 'A' into 'B'?")
         XCTAssertEqual(CategoriesViewModel.mergeConfirmationMessage(rideCount: 3, target: "B"), "All 3 rides will move to 'B'.")

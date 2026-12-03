@@ -8,7 +8,6 @@
 import SwiftUI
 import Charts
 
-@available(iOS 16, *)
 struct CyclingBarChart: View {
     let points: [ChartDataPoint]
     let previousPoints: [ChartDataPoint]

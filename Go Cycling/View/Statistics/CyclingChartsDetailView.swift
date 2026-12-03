@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 16, *)
 struct CyclingChartsDetailView: View {
     @AppStorage("lastChartPeriod") private var lastChartPeriodRaw: Int = ChartPeriod.oneWeek.rawValue
 

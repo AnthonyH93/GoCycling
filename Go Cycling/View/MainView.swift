@@ -32,7 +32,7 @@ struct MainView: View {
         }
         .accentColor(themeColor)
 
-        // .tint() is the only reliable way to colour Toggle switches on iOS 15+
+        // .tint() is the only reliable way to colour Toggle switches
         tabs.tint(themeColor)
     }
 }

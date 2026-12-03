@@ -54,7 +54,7 @@ struct CategoryDetailView: View {
                 List {
                     summarySection(summary)
                     personalBestsSection(rides: rides, stats: stats, bests: bests)
-                    trendSection(rides: rides, stats: stats)
+                    trendSection(rides: rides)
                     Section(header: Text("Rides")) {
                         ForEach(rides) { bikeRide in
                             NavigationLink(destination: rideDestination(bikeRide)) {
@@ -131,26 +131,18 @@ struct CategoryDetailView: View {
     }
 
     @ViewBuilder
-    private func trendSection(rides: [BikeRide], stats: [CategoryRide]) -> some View {
-        if #available(iOS 16, *) {
-            let points = rides
-                .filter { $0.resolvedAverageSpeed > 0 }
-                .map { CategorySpeedPoint(date: $0.cyclingStartTime, speed: $0.resolvedAverageSpeed) }
-            Section(header: Text("Average Speed Trend")) {
-                if (points.count >= 2) {
-                    CategorySpeedTrendChart(points: points, themeColor: themeColor, usingMetric: preferences.usingMetric)
-                        .padding(.vertical, 8)
-                }
-                else {
-                    Text("Ride this category again to see your trend.")
-                        .foregroundColor(.secondary)
-                }
+    private func trendSection(rides: [BikeRide]) -> some View {
+        let points = rides
+            .filter { $0.resolvedAverageSpeed > 0 }
+            .map { CategorySpeedPoint(date: $0.cyclingStartTime, speed: $0.resolvedAverageSpeed) }
+        Section(header: Text("Average Speed Trend")) {
+            if (points.count >= 2) {
+                CategorySpeedTrendChart(points: points, themeColor: themeColor, usingMetric: preferences.usingMetric)
+                    .padding(.vertical, 8)
             }
-        }
-        else if let comparison = CategorySpeedComparison(rides: stats) {
-            Section(header: Text("Average Speed Trend")) {
-                CategoryDetailRow(title: comparison.recentRideCount == 1 ? "Last Ride" : "Last \(comparison.recentRideCount) Rides", value: MetricsFormatting.formatAverageSpeed(speedMetresPerSecond: comparison.recentAverageSpeed, usingMetric: preferences.usingMetric))
-                CategoryDetailRow(title: "All Rides", value: MetricsFormatting.formatAverageSpeed(speedMetresPerSecond: comparison.overallAverageSpeed, usingMetric: preferences.usingMetric))
+            else {
+                Text("Ride this category again to see your trend.")
+                    .foregroundColor(.secondary)
             }
         }
     }
@@ -182,7 +174,6 @@ struct CategorySpeedPoint: Identifiable {
 }
 
 // Average speed of each ride in a category over time
-@available(iOS 16, *)
 struct CategorySpeedTrendChart: View {
     let points: [CategorySpeedPoint]
     let themeColor: Color
