@@ -49,6 +49,14 @@ final class ScreenshotTests: XCTestCase {
         "457-787@247.7@2026-07-04 21:19" // 1.6 km, 4m 7s, 23.23 km/h
     ].joined(separator: ";")
 
+    // The same rides filed under a category named "Category Name", which the live ride detail
+    // (iPhone and iPad 03) and iPad History (02) show above the ride's stats. A category also adds
+    // the rename button to History, which the live iPhone History (02) doesn't have.
+    private static let historyRidesInCategory = historyRides
+        .split(separator: ";")
+        .map { "\($0)@Category Name" }
+        .joined(separator: ";")
+
     // Live 06/07: five rides in three categories
     private static let categorizedRides = [
         "31-432@372@2026-07-04 21:12@Beach Ride",
@@ -59,7 +67,7 @@ final class ScreenshotTests: XCTestCase {
     ].joined(separator: ";")
 
     private enum RideData {
-        case none, history, categories, sample
+        case none, history, historyInCategory, categories, sample
     }
 
     override func setUpWithError() throws {
@@ -112,7 +120,7 @@ final class ScreenshotTests: XCTestCase {
     // MARK: - History
 
     func testHistory() {
-        launch(data: .history)
+        launch(data: isPad ? .historyInCategory : .history)
         showTab("History")
         XCTAssertTrue(app.staticTexts["Cycling History"].waitForExistence(timeout: 10))
         waitForRides(count: 2)
@@ -124,7 +132,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testRideDetail() {
-        launch(data: .history)
+        launch(data: .historyInCategory)
         showTab("History")
         waitForRides(count: 2)
         // The live set shows the earlier, longer ride (9:12 PM), second in the list
@@ -152,21 +160,17 @@ final class ScreenshotTests: XCTestCase {
         launch(data: .categories)
         showTab("History")
         waitForRides(count: 5)
-        // App bug: the first tap on the pencil after launch opens the filter sheet instead
-        // (BikeRideListView's .sheet(isPresented:) closure reads a stale sheetToPresent). Close it
-        // and tap again, as a user would; once the bug is fixed this goes straight through.
-        let pencil = app.buttons["Rename Categories Button"]
-        let filterTitle = app.staticTexts["Select a Category to View"]
-        pencil.tap()
-        if !app.staticTexts["Rename Your Categories"].waitForExistence(timeout: 4) {
-            if filterTitle.exists {
-                app.buttons["Cancel"].tap()
-                XCTAssertTrue(filterTitle.waitForNonExistence(timeout: 5))
-            }
-            openSheet(with: pencil, showing: "Rename Your Categories")
-        }
+        let manage = app.buttons["Manage Categories Button"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 10))
+        manage.tap()
+        XCTAssertTrue(app.navigationBars["Manage Categories"].waitForExistence(timeout: 10))
         // The live set shows City Loop being renamed
-        app.buttons["City Loop"].tap()
+        let cityLoop = app.cells.containing(.staticText, identifier: "City Loop").firstMatch
+        XCTAssertTrue(cityLoop.waitForExistence(timeout: 10))
+        cityLoop.swipeLeft()
+        let rename = app.buttons["Rename"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 5))
+        rename.tap()
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
         capture("rename-categories")
     }
@@ -254,6 +258,7 @@ final class ScreenshotTests: XCTestCase {
         switch data {
         case .none: break
         case .history: app.launchArguments += ["-ScreenshotRides", Self.historyRides]
+        case .historyInCategory: app.launchArguments += ["-ScreenshotRides", Self.historyRidesInCategory]
         case .categories: app.launchArguments += ["-ScreenshotRides", Self.categorizedRides]
         case .sample: app.launchArguments += ["-ScreenshotSampleData", "YES"]
         }
