@@ -94,7 +94,6 @@ enum TelemetryCyclingAction: String {
     case FilterApply = "historyFilterApplied"
     case SortApply = "sortOrderApplied"
     case Click = "clickedOnRoute"
-    case EditCategory = "editedCategoryName"
     case EditRoute = "editedRouteName"
     case Delete = "deletedRoute"
     case ExportGPX = "exportedRouteGPX"
@@ -103,6 +102,12 @@ enum TelemetryCyclingAction: String {
     case OpenShareImage = "openedShareRouteImage"
     case ShareImage = "sharedRouteImage"
     case SharePrivacy = "changedShareImagePrivacyDistance"
+    // Category actions
+    case OpenManageCategories = "openedManageCategories"
+    case RenameCategory = "renamedCategory"
+    case MergeCategory = "mergedCategories"
+    case DeleteCategory = "removedCategory"
+    case OpenCategoryDetail = "openedCategoryDetail"
     // Statistics actions
     case OneWeek = "clickedOn1Week"
     case FiveWeeks = "clickedOn5Weeks"

@@ -30,6 +30,11 @@ struct CyclingHistorySettingsView: View {
                 telemetryManager.sendSettingsSignal(section: telemetryTabSection, action: TelemetrySettingsAction.RoutesEnabled)
             }
         ))
+        if (preferences.namedRoutes) {
+            NavigationLink(destination: ManageCategoriesView(telemetrySource: TelemetryTab.Settings)) {
+                Text("Manage Categories")
+            }
+        }
         Toggle("Deletion Enabled", isOn: Binding(
             get: { preferences.deletionEnabled },
             set: { value in

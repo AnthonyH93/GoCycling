@@ -160,21 +160,17 @@ final class ScreenshotTests: XCTestCase {
         launch(data: .categories)
         showTab("History")
         waitForRides(count: 5)
-        // App bug: the first tap on the pencil after launch opens the filter sheet instead
-        // (BikeRideListView's .sheet(isPresented:) closure reads a stale sheetToPresent). Close it
-        // and tap again, as a user would; once the bug is fixed this goes straight through.
-        let pencil = app.buttons["Rename Categories Button"]
-        let filterTitle = app.staticTexts["Select a Category to View"]
-        pencil.tap()
-        if !app.staticTexts["Rename Your Categories"].waitForExistence(timeout: 4) {
-            if filterTitle.exists {
-                app.buttons["Cancel"].tap()
-                XCTAssertTrue(filterTitle.waitForNonExistence(timeout: 5))
-            }
-            openSheet(with: pencil, showing: "Rename Your Categories")
-        }
+        let manage = app.buttons["Manage Categories Button"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 10))
+        manage.tap()
+        XCTAssertTrue(app.navigationBars["Manage Categories"].waitForExistence(timeout: 10))
         // The live set shows City Loop being renamed
-        app.buttons["City Loop"].tap()
+        let cityLoop = app.cells.containing(.staticText, identifier: "City Loop").firstMatch
+        XCTAssertTrue(cityLoop.waitForExistence(timeout: 10))
+        cityLoop.swipeLeft()
+        let rename = app.buttons["Rename"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 5))
+        rename.tap()
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
         capture("rename-categories")
     }
