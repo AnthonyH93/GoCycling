@@ -36,7 +36,6 @@ enum SampleDataGenerator {
 
         // Start from a clean slate so repeated runs don't stack duplicate history on top of each other
         persistenceController.deleteAllBikeRides()
-        CyclingRecords.resetStatistics()
 
         persistenceController.container.performBackgroundTask { context in
             let blueprints = makeBlueprints()
@@ -62,14 +61,8 @@ enum SampleDataGenerator {
             }
 
             DispatchQueue.main.async {
-                // Records live in UserDefaults rather than Core Data, so they have to be replayed ride by ride
-                for blueprint in blueprints {
-                    CyclingRecords.shared.updateCyclingRecords(
-                        speeds: blueprint.speeds.map { Optional($0) },
-                        distance: blueprint.distance,
-                        startTime: blueprint.startTime,
-                        time: blueprint.time)
-                }
+                // Records are calculated from the saved rides, recalculate now rather than waiting for the change notification
+                CyclingRecords.shared.recalculate()
                 completion(blueprints.count)
             }
         }

@@ -25,7 +25,6 @@ struct MapView: UIViewRepresentable {
     
     @Environment(\.managedObjectContext) private var managedObjectContext
     @EnvironmentObject var preferences: Preferences
-    @EnvironmentObject var records: CyclingRecords
     
     var userLatitude: String {
         return "\(locationManager.lastLocation?.coordinate.latitude ?? 0)"
@@ -135,7 +134,6 @@ struct MapView: UIViewRepresentable {
                                                         startTime: cyclingStartTime,
                                                         time: timeCycling,
                                                         elapsedTime: elapsedTime) {
-                        records.updateCyclingRecords(speeds: locationManager.cyclingSpeeds, distance: locationManager.cyclingTotalDistance, startTime: cyclingStartTime, time: timeCycling)
                         locationManager.clearLocationArray()
                         locationManager.stopTrackingBackgroundLocation()
                     }

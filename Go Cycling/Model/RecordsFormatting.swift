@@ -34,7 +34,7 @@ class RecordsFormatting {
                                 "Activity Awards"]
     
     static let footerStrings = ["Tap a card above to explore detailed trends across different time periods. Percentage changes compare the current period to the previous one. This data is based on the currently saved rides.",
-                                "Progress toward unlocking exclusive alternate app icons. Unlocked icons will not be lost when rides are deleted or statistics are reset."]
+                                "Progress toward unlocking exclusive alternate app icons. Unlocked icons will not be lost when rides are deleted."]
     
     // Text to mention that only routes longer than 1 KM are counted towards best average speed
     static func getCyclingRecordsFooterText(usingMetric: Bool) -> String {

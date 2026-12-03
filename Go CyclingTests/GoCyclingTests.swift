@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import CoreData
 @testable import Go_Cycling
 
 class Go_CyclingTests: XCTestCase {
@@ -57,6 +58,243 @@ class Go_CyclingTests: XCTestCase {
         let existing = ["Loop A", "Loop B"]
         XCTAssertEqual(CategoryName.validate("loop a", existing: existing, excluding: "Loop A"), .valid)
         XCTAssertEqual(CategoryName.validate("Loop B", existing: existing, excluding: "Loop A"), .duplicate("Loop B"))
+    }
+
+    // MARK: RecordsCalculator
+
+    // Rides live in a scratch context that is never saved
+    private lazy var scratchContext: NSManagedObjectContext = {
+        let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        context.persistentStoreCoordinator = PersistenceController.shared.container.persistentStoreCoordinator
+        return context
+    }()
+
+    private func makeRide(distance: Double, time: Double, speeds: [Double], daysAgo: Double = 0) -> BikeRide {
+        let ride = BikeRide(context: scratchContext)
+        ride.cyclingDistance = distance
+        ride.cyclingTime = time
+        ride.cyclingSpeeds = speeds
+        ride.cyclingStartTime = Date(timeIntervalSince1970: 1_700_000_000 - daysAgo * 86_400)
+        ride.cyclingLatitudes = []
+        ride.cyclingLongitudes = []
+        ride.cyclingElevations = []
+        ride.cyclingRouteName = CategoryName.uncategorized
+        return ride
+    }
+
+    func testRecordsFromNoRidesAreEmpty() {
+        let records = RecordsCalculator.calculate(from: [])
+        XCTAssertEqual(records, RideRecords())
+        XCTAssertNil(records.longestDistance)
+    }
+
+    func testRecordsTotalsAndLongest() {
+        let short = makeRide(distance: 5_000, time: 1_200, speeds: [5, 6], daysAgo: 3)
+        let long = makeRide(distance: 20_000, time: 3_000, speeds: [8, 9], daysAgo: 2)
+        let slow = makeRide(distance: 8_000, time: 4_000, speeds: [3, 4], daysAgo: 1)
+        let records = RecordsCalculator.calculate(from: [short, long, slow])
+
+        XCTAssertEqual(records.totalRides, 3)
+        XCTAssertEqual(records.totalDistance, 33_000)
+        XCTAssertEqual(records.totalTime, 8_200)
+        XCTAssertEqual(records.longestDistance?.value, 20_000)
+        XCTAssertEqual(records.longestDistance?.rideID, long.objectID)
+        XCTAssertEqual(records.longestDistance?.date, long.cyclingStartTime)
+        XCTAssertEqual(records.longestTime?.value, 4_000)
+        XCTAssertEqual(records.longestTime?.rideID, slow.objectID)
+    }
+
+    func testFastestAverageSpeedNeedsMoreThan999Metres() {
+        let tooShort = makeRide(distance: 999, time: 60, speeds: [30])
+        let records = RecordsCalculator.calculate(from: [tooShort])
+        XCTAssertNil(records.fastestAverageSpeed)
+
+        let justLongEnough = makeRide(distance: 1_000, time: 100, speeds: [20])
+        XCTAssertEqual(RecordsCalculator.calculate(from: [tooShort, justLongEnough]).fastestAverageSpeed?.value, 10)
+    }
+
+    func testFastestAverageSpeedIgnoresAverageAboveTopSpeed() {
+        // 10 m/s average with a 9 m/s top speed is invalid, so the slower ride holds the record
+        let invalid = makeRide(distance: 10_000, time: 1_000, speeds: [9])
+        let valid = makeRide(distance: 10_000, time: 2_000, speeds: [5])
+        let noSpeeds = makeRide(distance: 10_000, time: 500, speeds: [])
+        let records = RecordsCalculator.calculate(from: [invalid, valid, noSpeeds])
+        XCTAssertEqual(records.fastestAverageSpeed?.value, 5)
+        XCTAssertEqual(records.fastestAverageSpeed?.rideID, valid.objectID)
+    }
+
+    func testFastestAverageSpeedIsDistanceOverTime() {
+        let ride = makeRide(distance: 12_000, time: 1_500, speeds: [10, 12])
+        XCTAssertEqual(RecordsCalculator.calculate(from: [ride]).fastestAverageSpeed?.value, 8)
+    }
+
+    func testRecordTieKeepsEarlierRide() {
+        let later = makeRide(distance: 10_000, time: 1_000, speeds: [12], daysAgo: 1)
+        let earlier = makeRide(distance: 10_000, time: 1_000, speeds: [12], daysAgo: 5)
+        let records = RecordsCalculator.calculate(from: [later, earlier])
+        XCTAssertEqual(records.longestDistance?.rideID, earlier.objectID)
+        XCTAssertEqual(records.fastestAverageSpeed?.rideID, earlier.objectID)
+    }
+
+    func testDeletingLongestRideMovesRecord() {
+        let longest = makeRide(distance: 30_000, time: 3_000, speeds: [12])
+        let next = makeRide(distance: 20_000, time: 2_000, speeds: [12])
+        XCTAssertEqual(RecordsCalculator.calculate(from: [longest, next]).longestDistance?.rideID, longest.objectID)
+        XCTAssertEqual(RecordsCalculator.calculate(from: [next]).longestDistance?.rideID, next.objectID)
+    }
+
+    // MARK: Awards
+
+    private func records(longest: Double, total: Double) -> RideRecords {
+        var records = RideRecords()
+        records.totalDistance = total
+        if longest > 0 {
+            let ride = makeRide(distance: longest, time: 1_000, speeds: [])
+            records.longestDistance = RecordEntry(value: longest, date: ride.cyclingStartTime, rideID: ride.objectID)
+        }
+        return records
+    }
+
+    func testAwardsKeepOriginalSixFirst() {
+        let firstSix = Array(Awards.all.prefix(6))
+        XCTAssertEqual(firstSix.map { $0.id }, Awards.legacyOrder)
+        XCTAssertEqual(firstSix.map { $0.threshold }, [10_000, 25_000, 50_000, 100_000, 250_000, 500_000])
+        XCTAssertEqual(firstSix.map { $0.medal }, [.bronze, .silver, .gold, .bronze, .silver, .gold])
+        XCTAssertEqual(firstSix.map { $0.unlocksIcon }, ["Bronze Inverted", "Silver Inverted", "Gold Inverted", "Bronze", "Silver", "Gold"])
+        XCTAssertEqual(Set(Awards.all.map { $0.id }).count, Awards.all.count)
+    }
+
+    func testAwardProgress() {
+        let single10 = Awards.award(id: "single-10km")!
+        let total100 = Awards.award(id: "total-100km")!
+        let current = records(longest: 5_000, total: 150_000)
+
+        XCTAssertEqual(single10.progress(current), 0.5, accuracy: 0.0001)
+        XCTAssertFalse(single10.isMet(by: current))
+        XCTAssertEqual(total100.progress(current), 1.0)
+        XCTAssertTrue(total100.isMet(by: current))
+        XCTAssertEqual(single10.progress(RideRecords()), 0.0)
+    }
+
+    func testAwardTitlesFollowUnits() {
+        let single10 = Awards.award(id: "single-10km")!
+        let total100 = Awards.award(id: "total-100km")!
+        XCTAssertEqual(single10.title(usingMetric: true), "Cycle at least \(MetricsFormatting.formatDistance(distance: 10_000, usingMetric: true)) in a single ride")
+        XCTAssertEqual(total100.title(usingMetric: false), "Cycle a total of at least \(MetricsFormatting.formatDistance(distance: 100_000, usingMetric: false))")
+        XCTAssertNotEqual(single10.title(usingMetric: true), single10.title(usingMetric: false))
+    }
+
+    func testAwardProgressStrings() {
+        let states = ActivityAwardsViewModel.states(rideRecords: records(longest: 12_345, total: 0), unlockedAwards: ["total-500km": Date()])
+        XCTAssertEqual(states.first { $0.id == "single-10km" }?.progressString, "100% Complete")
+        XCTAssertEqual(states.first { $0.id == "single-25km" }?.progressString, "49.38% Complete")
+        // Unlocked awards stay complete even with no rides left
+        XCTAssertEqual(states.first { $0.id == "total-500km" }?.progress, 1.0)
+    }
+
+    func testIconsUnlockFromAwards() {
+        XCTAssertEqual(Awards.award(unlockingIcon: "Gold Inverted")?.id, "single-50km")
+        XCTAssertEqual(Awards.award(unlockingIcon: "Silver")?.id, "total-250km")
+        XCTAssertNil(Awards.award(unlockingIcon: "Ocean"))
+        XCTAssertNil(Awards.award(unlockingIcon: nil))
+    }
+
+    // MARK: AwardStore
+
+    private var testSuites: [String] = []
+
+    private func makeDefaults() -> UserDefaults {
+        let name = "GoCyclingTests.\(UUID().uuidString)"
+        testSuites.append(name)
+        return UserDefaults(suiteName: name)!
+    }
+
+    override func tearDown() {
+        for name in testSuites {
+            UserDefaults().removePersistentDomain(forName: name)
+        }
+        testSuites = []
+        scratchContext.reset()
+        super.tearDown()
+    }
+
+    func testAwardStoreUnlocksMetAwardsAndNeverRemoves() {
+        let local = makeDefaults()
+        let store = AwardStore(local: local, cloud: nil)
+        XCTAssertTrue(store.unlockedAwards.isEmpty)
+
+        let unlocked = store.unlockAwards(metBy: records(longest: 26_000, total: 120_000))
+        XCTAssertEqual(Set(unlocked.map { $0.id }), ["single-10km", "single-25km", "total-100km"])
+        XCTAssertEqual(local.array(forKey: AwardStore.legacyUnlockedIconsKey) as? [Bool], [true, true, false, true, false, false])
+
+        // Rides deleted: nothing is taken away, and nothing new is unlocked
+        XCTAssertTrue(store.unlockAwards(metBy: RideRecords()).isEmpty)
+        XCTAssertEqual(store.unlockedAwards.count, 3)
+
+        // A new store reads what was saved
+        XCTAssertEqual(Set(AwardStore(local: local, cloud: nil).unlockedAwards.keys), ["single-10km", "single-25km", "total-100km"])
+    }
+
+    func testAwardStoreKeepsFirstUnlockDate() {
+        let store = AwardStore(local: makeDefaults(), cloud: nil)
+        let first = Date(timeIntervalSince1970: 1_000)
+        store.unlockAwards(metBy: records(longest: 11_000, total: 0), date: first)
+        store.unlockAwards(metBy: records(longest: 60_000, total: 0), date: Date(timeIntervalSince1970: 2_000))
+        XCTAssertEqual(store.unlockedAwards["single-10km"], first)
+        XCTAssertEqual(store.unlockedAwards["single-50km"], Date(timeIntervalSince1970: 2_000))
+    }
+
+    func testAwardStoreMigratesLegacyBoolArray() {
+        let local = makeDefaults()
+        local.set([true, false, false, true, true, false], forKey: AwardStore.legacyUnlockedIconsKey)
+        let migrationDate = Date(timeIntervalSince1970: 5_000)
+        let store = AwardStore(local: local, cloud: nil, now: migrationDate)
+
+        XCTAssertEqual(Set(store.unlockedAwards.keys), ["single-10km", "total-100km", "total-250km"])
+        XCTAssertEqual(store.unlockedAwards["total-250km"], migrationDate)
+        XCTAssertEqual((local.dictionary(forKey: AwardStore.unlockedAwardsKey) ?? [:]).count, 3)
+        // The legacy key keeps the same unlocks for a downgrade
+        XCTAssertEqual(local.array(forKey: AwardStore.legacyUnlockedIconsKey) as? [Bool], [true, false, false, true, true, false])
+    }
+
+    func testAwardStoreMergesLegacyRecordsEntityIcons() {
+        let store = AwardStore(local: makeDefaults(), cloud: nil)
+        store.mergeLegacyUnlockedIcons([false, true, false, false, false, true])
+        XCTAssertEqual(Set(store.unlockedAwards.keys), ["single-25km", "total-500km"])
+    }
+
+    func testAwardStoreMergesCloud() {
+        let local = makeDefaults()
+        let cloud = makeDefaults()
+        local.set(["single-10km": Date(timeIntervalSince1970: 3_000)], forKey: AwardStore.unlockedAwardsKey)
+        cloud.set(["single-10km": Date(timeIntervalSince1970: 1_000), "total-100km": Date(timeIntervalSince1970: 2_000)], forKey: AwardStore.unlockedAwardsKey)
+        // An older version on another device only knows the legacy key
+        cloud.set([false, false, true, false, false, false], forKey: AwardStore.legacyUnlockedIconsKey)
+
+        let store = AwardStore(local: local, cloud: cloud)
+        XCTAssertEqual(Set(store.unlockedAwards.keys), ["single-10km", "single-50km", "total-100km"])
+        XCTAssertEqual(store.unlockedAwards["single-10km"], Date(timeIntervalSince1970: 1_000))
+        XCTAssertEqual(Set((cloud.dictionary(forKey: AwardStore.unlockedAwardsKey) ?? [:]).keys), ["single-10km", "single-50km", "total-100km"])
+
+        cloud.set(["total-500km": Date(timeIntervalSince1970: 4_000)], forKey: AwardStore.unlockedAwardsKey)
+        store.mergeFromCloud()
+        XCTAssertEqual(store.unlockedAwards.count, 4)
+    }
+
+    func testAwardStoreMigratesLegacyAlertFlags() {
+        let local = makeDefaults()
+        local.set([true, true, false, true, false, false], forKey: AwardStore.legacyUnlockedIconsKey)
+        local.set(true, forKey: "alertedBronze1")
+        local.set(true, forKey: "alertedBronze2")
+        let store = AwardStore(local: local, cloud: nil)
+
+        XCTAssertEqual(store.alertedAwardIDs, ["single-10km", "total-100km"])
+        // Only the award unlocked without an alert is still to be alerted
+        XCTAssertEqual(store.unalertedAwards().map { $0.id }, ["single-25km"])
+
+        store.markAlerted(store.unalertedAwards())
+        XCTAssertTrue(store.unalertedAwards().isEmpty)
+        XCTAssertTrue(AwardStore(local: local, cloud: nil).unalertedAwards().isEmpty)
     }
 
     // MARK: Category stats
