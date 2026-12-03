@@ -11,7 +11,6 @@ import CoreData
 
 class BikeRideListViewModel: ObservableObject {
 
-    @Published var bikeRides: [BikeRide] = BikeRide.allBikeRidesSorted()
     @Published var categories: [Category] = BikeRide.allCategories()
     @Published var currentSortChoice: SortChoice = Preferences.storedSortingChoice()
     @Published var currentName: String = Preferences.storedSelectedRoute()
@@ -29,44 +28,40 @@ class BikeRideListViewModel: ObservableObject {
         ReviewManager.requestReviewIfAppropriate()
     }
     
+    // The sort functions only record the choice: the History list orders its rides with
+    // getSortDescriptor() in its fetch request. Sorting a cached array of rides here kept
+    // deleted rides around and crashed when they were sorted.
+
     // This is the default ordering
     func sortByDateDescending() {
-        bikeRides = BikeRide.sortByDate(list: bikeRides, ascending: false)
         currentSortChoice = .dateDescending
     }
     
     func sortByDateAscending() {
-        bikeRides = BikeRide.sortByDate(list: bikeRides, ascending: true)
         currentSortChoice = .dateAscending
     }
     
     func sortByDistanceDescending() {
-        bikeRides = BikeRide.sortByDistance(list: bikeRides, ascending: false)
         currentSortChoice = .distanceDescending
     }
     
     func sortByDistanceAscending() {
-        bikeRides = BikeRide.sortByDistance(list: bikeRides, ascending: true)
         currentSortChoice = .distanceAscending
     }
     
     func sortByTimeDescending() {
-        bikeRides = BikeRide.sortByTime(list: bikeRides, ascending: false)
         currentSortChoice = .timeDescending
     }
     
     func sortByTimeAscending() {
-        bikeRides = BikeRide.sortByTime(list: bikeRides, ascending: true)
         currentSortChoice = .timeAscending
     }
 
     func sortByAverageSpeedDescending() {
-        bikeRides = BikeRide.sortByAverageSpeed(list: bikeRides, ascending: false)
         currentSortChoice = .averageSpeedDescending
     }
 
     func sortByAverageSpeedAscending() {
-        bikeRides = BikeRide.sortByAverageSpeed(list: bikeRides, ascending: true)
         currentSortChoice = .averageSpeedAscending
     }
 
