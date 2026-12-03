@@ -19,7 +19,7 @@ A key part of Go Cycling is its privacy stance: there is no requirement for a si
 
 ## What's in the Code
 
-Go Cycling is a complete app that ships on the App Store, so it shows how Apple's frameworks fit together in a real project:
+Where to find the main parts of the app:
 
 | Area | Where to look |
 | --- | --- |
