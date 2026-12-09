@@ -381,6 +381,24 @@ class Go_CyclingTests: XCTestCase {
         XCTAssertNil(bests.longestDistanceIndex)
     }
 
+    func testCategorySortChoices() {
+        func summary(_ name: String, rides: Int, lastRideDay: Double?) -> CategorySummary {
+            CategorySummary(name: name, rideCount: rides, totalDistance: 0, totalTime: 0, firstRideDate: nil,
+                            lastRideDate: lastRideDay.map { Date(timeIntervalSince1970: $0 * 86_400) })
+        }
+        let summaries = [
+            summary("river loop", rides: 3, lastRideDay: 2),
+            summary("Commute", rides: 8, lastRideDay: 1),
+            summary("Beach", rides: 3, lastRideDay: 5),
+            summary("Hills", rides: 1, lastRideDay: nil)
+        ]
+        XCTAssertEqual(CategorySortChoice.name.sorted(summaries).map { $0.name }, ["Beach", "Commute", "Hills", "river loop"])
+        // Beach and river loop tie on rides, so they fall back to the name
+        XCTAssertEqual(CategorySortChoice.mostRides.sorted(summaries).map { $0.name }, ["Commute", "Beach", "river loop", "Hills"])
+        // A category without a ride date goes last
+        XCTAssertEqual(CategorySortChoice.recentlyRidden.sorted(summaries).map { $0.name }, ["Beach", "river loop", "Commute", "Hills"])
+    }
+
     func testCategoryConfirmationText() {
         XCTAssertEqual(CategoriesViewModel.mergeConfirmationTitle(source: "A", target: "B"), "Merge 'A' into 'B'?")
         XCTAssertEqual(CategoriesViewModel.mergeConfirmationMessage(rideCount: 3, target: "B"), "All 3 rides will move to 'B'.")

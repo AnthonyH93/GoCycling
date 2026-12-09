@@ -116,3 +116,43 @@ struct CategoryPersonalBests: Equatable {
         fastestTimeEligibleIndices(in: rides).min { rides[$0].time < rides[$1].time }
     }
 }
+
+// How the Manage Categories list is ordered. The raw values are saved as the user's choice, so don't change them
+enum CategorySortChoice: String, CaseIterable, Identifiable {
+    case mostRides
+    case recentlyRidden
+    case name
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mostRides: return "Most Rides"
+        case .recentlyRidden: return "Recently Ridden"
+        case .name: return "Name"
+        }
+    }
+
+    // Ties fall back to the name, so the order doesn't shuffle between reloads
+    func sorted(_ summaries: [CategorySummary]) -> [CategorySummary] {
+        summaries.sorted { a, b in
+            switch self {
+            case .mostRides:
+                if a.rideCount != b.rideCount {
+                    return a.rideCount > b.rideCount
+                }
+            case .recentlyRidden:
+                let aDate = a.lastRideDate ?? .distantPast
+                let bDate = b.lastRideDate ?? .distantPast
+                if aDate != bDate {
+                    return aDate > bDate
+                }
+            case .name:
+                break
+            }
+            let aName = a.name.lowercased()
+            let bName = b.name.lowercased()
+            return aName != bName ? aName < bName : a.name < b.name
+        }
+    }
+}
