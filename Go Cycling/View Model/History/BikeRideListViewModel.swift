@@ -28,10 +28,6 @@ class BikeRideListViewModel: ObservableObject {
         ReviewManager.requestReviewIfAppropriate()
     }
     
-    // The sort functions only record the choice: the History list orders its rides with
-    // getSortDescriptor() in its fetch request. Sorting a cached array of rides here kept
-    // deleted rides around and crashed when they were sorted.
-
     // This is the default ordering
     func sortByDateDescending() {
         currentSortChoice = .dateDescending
